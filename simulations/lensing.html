@@ -7,7 +7,8 @@
 <title>Strong Lensing</title>
 <link rel="icon" type="image/png" href="../images/whitebearC.png">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500&display=swap" rel="stylesheet">      
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">      
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 <style>
@@ -277,18 +278,131 @@ canvas {
     white-space: nowrap;
 }
 
-.controls {
-    width: 970px;
+.control-layout {
+    width: 1000px;
     margin: 30px auto;
+}
+
+.top-controls {
     display: flex;
     justify-content: center;
-    flex-wrap: wrap;
+    align-items: stretch;
     gap: 18px;
+}
+
+.controls {
+    position: relative;
+    display: grid;
+    gap: 12px 8px;
     border: 2px solid var(--theme);
     border-radius: 10px;
     padding: 16px;
     box-shadow:
         0 0 5px var(--theme-glow);
+}
+
+.lens-controls {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.axis-controls {
+    grid-template-columns: 1fr;
+    width: max-content;
+    padding: 12px 14px;
+    gap: 3px;
+}
+
+.axis-controls .control-block {
+    width: 100%;
+    padding: 1px 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+}
+
+.axis-controls .label {
+    margin: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.axis-controls .display {
+    margin: 0;
+    font-size: 20px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.axis-controls #opticalAxisXValue,
+.axis-controls #opticalAxisYValue {
+    width: 88px;
+    min-width: 88px;
+}
+
+.axis-controls .control-block:first-of-type {
+    grid-template-areas:
+        "label label"
+        "slider value";
+}
+
+.axis-controls .control-block:first-of-type .label {
+    grid-area: label;
+}
+
+.axis-controls .control-block:first-of-type input {
+    grid-area: slider;
+}
+
+.axis-controls .control-block:first-of-type .display {
+    grid-area: value;
+}
+
+.axis-controls .axis-y-block {
+    grid-template-areas:
+        "label label"
+        "slider value";
+}
+
+.axis-controls .axis-y-block input {
+    grid-area: slider;
+}
+
+.axis-controls .axis-y-block .label {
+    grid-area: label;
+}
+
+.axis-controls .axis-y-block .display {
+    grid-area: value;
+}
+
+.axis-controls .control-block:last-child {
+    grid-template-areas:
+        "label label"
+        "slider value";
+    grid-template-columns: 130px auto;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    row-gap: 4px;
+}
+
+.axis-controls .control-block:last-child .label {
+    grid-area: label;
+}
+
+.axis-controls .control-block:last-child input {
+    grid-area: slider;
+}
+
+.axis-controls .control-block:last-child .display {
+    grid-area: value;
+}
+
+.source-controls {
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 18px;
 }
 
 .control-block {
@@ -361,7 +475,7 @@ input[type="range"]::-webkit-slider-thumb {
 .coordinate-title {
     color: var(--theme);
     font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 1.5px;
     margin-bottom: 6px;
     padding-bottom: 5px;
@@ -375,12 +489,23 @@ input[type="range"]::-webkit-slider-thumb {
     white-space: nowrap;
 }
 
-.coordinate-row span:first-child {
-    color: rgba(255,255,255,0.8);
+.coordinate-row .source-coordinate-label {
+    color: #62d9ff;
+    text-shadow: 0 0 6px #62d9ff, 0 0 12px rgba(98,217,255,0.65);
+}
+
+.coordinate-row .lens-coordinate-label {
+    color: #ff8a3d;
+    text-shadow: 0 0 6px #ff8a3d, 0 0 12px rgba(255,138,61,0.55);
+}
+
+.coordinate-row {
+    font-size: 13px;
 }
 
 .coordinate-row span:last-child {
     color: var(--theme-light);
+    font-family: 'Share Tech Mono', monospace;
     font-variant-numeric: tabular-nums;
 }
 
@@ -390,7 +515,7 @@ input[type="range"]::-webkit-slider-thumb {
     left: 20px;
     z-index: 10;
     color: var(--theme-light);
-    font-size: 24px;
+    font-size: 22px;
     text-shadow:
         0 0 8px var(--theme-glow);
     background:
@@ -401,6 +526,20 @@ input[type="range"]::-webkit-slider-thumb {
         1px solid rgba(255,255,255,0.08);
     backdrop-filter:
         blur(4px);
+}
+
+.info-target {
+    color: #ffffff;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    text-shadow: 0 0 10px #ffffff;
+    transition: text-shadow 0.2s ease;
+}
+
+.info-target:hover {
+    text-shadow: 0 0 12px currentColor;
 }
 
 .return {
@@ -434,29 +573,6 @@ input[type="range"]::-webkit-slider-thumb {
     gap: 10px;
 }
 
-.target-toggle {
-    height: 42px;
-    padding: 0 14px;
-    font-size: 13px;
-    background: var(--background);
-    color: var(--theme-light);
-    border: 2px solid var(--theme);
-    border-radius: 8px;
-    box-shadow: 0 4px 0 var(--theme-dark);
-    font-family: 'Orbitron', sans-serif;
-    cursor: pointer;
-    transition: 0.08s;
-}
-
-.target-toggle:hover {
-    box-shadow: 0 4px 0 var(--theme-dark), 0 0 10px var(--theme-glow);
-}
-
-.target-toggle:active {
-    transform: translateY(4px);
-    box-shadow: 0 1px 0 var(--theme-dark);
-}
-
 .marker-toggle {
     position: static;
     height: 42px;
@@ -481,6 +597,85 @@ input[type="range"]::-webkit-slider-thumb {
     box-shadow: 0 1px 0 var(--theme-dark);
 }
 
+.view-menu-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-menu {
+    position: relative;
+}
+
+.info-button.view-info-button {
+    position: static;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    font-size: 18px;
+}
+
+.view-options {
+    display: none;
+    position: absolute;
+    top: 50px;
+    right: 0;
+    min-width: 190px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.94);
+    border: 1px solid var(--theme);
+    border-radius: 8px;
+    box-shadow: 0 0 12px var(--theme-glow);
+    text-align: left;
+    z-index: 20;
+}
+
+.view-options.active {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.view-options label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--theme);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.view-options input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    flex-shrink: 0;
+    background: var(--background);
+    border: 2px solid var(--theme);
+    border-radius: 3px;
+    box-shadow: 0 0 5px rgba(255,210,74,0.25);
+    cursor: pointer;
+}
+
+.view-options input[type="checkbox"]:checked {
+    background: var(--background);
+}
+
+.view-options input[type="checkbox"]:checked::after {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 4px;
+    margin: 3px 0 0 3px;
+    border-left: 2px solid var(--theme);
+    border-bottom: 2px solid var(--theme);
+    transform: rotate(-45deg);
+}
+
 .info-button{
     width:70px;
     height:60px;
@@ -503,6 +698,17 @@ input[type="range"]::-webkit-slider-thumb {
 
     cursor:pointer;
     transition:0.08s;
+}
+
+.panel-info-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 42px;
+    height: 38px;
+    margin: 0;
+    font-size: 18px;
+    z-index: 2;
 }
 
 .info-button:hover{
@@ -619,6 +825,16 @@ input[type="range"]::-webkit-slider-thumb {
 </style>
 
 
+
+<script>
+MathJax = {
+    tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 
 <body style="opacity:0;">
@@ -634,27 +850,32 @@ input[type="range"]::-webkit-slider-thumb {
 </div>
 <div class="display-box">
     <div class="graph-controls">
-        <button
-            class="target-toggle"
-            id="targetToggle"
-            onclick="toggleDragTarget()"
-            aria-pressed="false"
-            title="Choose whether dragging moves the source or the lens"
-        >Drag: Source</button>
-        <button
-            class="marker-toggle"
-            id="markerToggle"
-            onclick="togglePositionMarkers()"
-            aria-pressed="true"
-            title="Hide or show the optical-axis and lens-center markers"
-        >Hide Markers</button>
-        <div class="zoom-controls" aria-label="Map zoom controls">
-            <button id="zoomIn" class="zoom-button" type="button" aria-label="Zoom in">+</button>
-            <button id="zoomOut" class="zoom-button" type="button" aria-label="Zoom out">−</button>
-            <button id="zoomReset" class="zoom-button zoom-reset" type="button">Reset</button>
+        <div class="view-menu-row">
+            <div class="view-menu">
+                <button
+                    class="marker-toggle"
+                    id="viewToggle"
+                    onclick="toggleViewMenu()"
+                    aria-expanded="false"
+                    title="Choose which elements appear on the display"
+                >Edit View</button>
+                <div class="view-options" id="viewOptions">
+                    <label><input type="checkbox" id="showCoordinates" checked> Coordinates</label>
+                    <label><input type="checkbox" id="showDistanceBars" checked> Distance Bars</label>
+                    <label><input type="checkbox" id="showMarkers" checked> Markers</label>
+                </div>
+            </div>
+            <button
+                class="info-button view-info-button"
+                onclick="toggleInfo('view')"
+                aria-label="Edit view information"
+                title="Edit view information"
+            >
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
         </div>
     </div>
-    <div class="info">Drag on the display to move the selected object.</div>
+    <div class="info">Drag on the display to move the <span class="info-target" id="selectedObjectWord" onclick="toggleDragTarget()" title="Click to switch between source, lens, and system">system</span>.</div>
 
     <canvas id="lensCanvas"
             width="1000"
@@ -662,10 +883,8 @@ input[type="range"]::-webkit-slider-thumb {
     </canvas>
     <div class="source-coords" id="sourceCoords">
         <div class="coordinate-title">COORDINATES</div>
-        <div class="coordinate-row"><span>Source X</span><span>+0.20″</span></div>
-        <div class="coordinate-row"><span>Source Y</span><span>+0.10″</span></div>
-        <div class="coordinate-row"><span>Lens X</span><span>+0.00″</span></div>
-        <div class="coordinate-row"><span>Lens Y</span><span>+0.00″</span></div>
+        <div class="coordinate-row"><span>Source</span><span>(+0.20″, +0.10″)</span></div>
+        <div class="coordinate-row"><span>Lens</span><span>(+0.00″, +0.00″)</span></div>
     </div>
     <div class="distance-scale">
       <div class="distance-line"></div>
@@ -718,128 +937,193 @@ input[type="range"]::-webkit-slider-thumb {
         </div>
 </div>
 
-<div class="controls">
-    <div class="control-block">
-        <div class="label">Dispersion</div>
-        <input type="range"
-               id="sigmaV"
-               min="50"
-               max="400"
-               step="1"
-               value="250">
+<div class="control-layout">
+    <div class="top-controls">
+        <div class="controls lens-controls">
+            <button class="info-button panel-info-button" onclick="toggleInfo('lens')" aria-label="Lens parameter information" title="Lens parameter information">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+            <div class="control-block">
+                <div class="label">Dispersion</div>
+                <input type="range"
+                       id="sigmaV"
+                       min="50"
+                       max="400"
+                       step="1"
+                       value="250">
+                <div class="display"
+                     id="sigmaVValue">
+                </div>
+            </div>
 
-        <div class="display"
-             id="sigmaVValue">
+            <div class="control-block">
+                <div class="label">Ellipticity</div>
+                <input type="range"
+                       id="ellipticity"
+                       min="0.1"
+                       max="0.99"
+                       step="0.01"
+                       value="0.6">
+                <div class="display"
+                     id="ellipticityValue">
+                </div>
+            </div>
+
+            <div class="control-block">
+                <div class="label">Angle</div>
+                <input type="range"
+                       id="phi"
+                       min="0"
+                       max="180"
+                       step="1"
+                       value="0">
+                <div class="display"
+                     id="phiValue">
+                </div>
+            </div>
+
+            <div class="control-block">
+                <div class="label">Lens Z</div>
+                <input type="range"
+                       id="zLens"
+                       min="0.01"
+                       max="3"
+                       step="0.01"
+                       value="0.2">
+                <div class="display"
+                     id="zLensValue">
+                </div>
+            </div>
+
+            <div class="control-block">
+                <div class="label">X Offset</div>
+                <input type="range"
+                       id="lensX"
+                       min="-4"
+                       max="4"
+                       step="0.01"
+                       value="0">
+                <div class="display"
+                     id="lensXValue">
+                </div>
+            </div>
+
+            <div class="control-block">
+                <div class="label">Y Offset</div>
+                <input type="range"
+                       id="lensY"
+                       min="-4"
+                       max="4"
+                       step="0.01"
+                       value="0">
+                <div class="display"
+                     id="lensYValue">
+                </div>
+            </div>
+        </div>
+
+        <div class="controls axis-controls">
+            <button class="info-button panel-info-button" onclick="toggleInfo('axis')" aria-label="Optical axis and zoom information" title="Optical axis and zoom information">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+            <div class="control-block">
+                <div class="label">Opt. Axis X</div>
+                <input type="range"
+                       id="axisX"
+                       min="-4"
+                       max="4"
+                       step="0.01"
+                       value="0">
+                <div class="display"
+                     id="opticalAxisXValue">
+                </div>
+            </div>
+
+            <div class="control-block axis-y-block">
+                <input type="range"
+                       id="axisY"
+                       min="-4"
+                       max="4"
+                       step="0.01"
+                       value="0">
+                <div class="label">Opt. Axis Y</div>
+                <div class="display"
+                     id="opticalAxisYValue">
+                </div>
+            </div>
+
+            <div class="control-block">
+                <div class="label">Zoom</div>
+                <input type="range"
+                       id="zoomSlider"
+                       min="1"
+                       max="8"
+                       step="0.1"
+                       value="4">
+                <div class="display"
+                     id="zoomValue">
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="control-block">
-        <div class="label">Ellipticity</div>
-        <input type="range"
-               id="ellipticity"
-               min="0.1"
-               max="0.99"
-               step="0.01"
-               value="0.6">
-
-        <div class="display"
-             id="ellipticityValue">
-        </div>
-    </div>
-
-    <div class="control-block">
-        <div class="label">Angle</div>
-        <input type="range"
-               id="phi"
-               min="0"
-               max="180"
-               step="1"
-               value="0">
-
-        <div class="display"
-             id="phiValue">
-        </div>
-    </div>
-
-    <div class="control-block">
-        <div class="label">Source Size</div>
-        <input type="range"
-               id="sigma"
-               min="0.02"
-               max="0.3"
-               step="0.01"
-               value="0.08">
-
-        <div class="display"
-             id="sigmaValue">
+    <div class="controls source-controls">
+            <button class="info-button panel-info-button" onclick="toggleInfo('source')" aria-label="Source parameter information" title="Source parameter information">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+        <div class="control-block">
+            <div class="label">Source Z</div>
+            <input type="range"
+                   id="zSource"
+                   min="0.05"
+                   max="6"
+                   step="0.01"
+                   value="1.0">
+            <div class="display"
+                 id="zSourceValue">
+            </div>
         </div>
 
-    </div>
+        <div class="control-block">
+            <div class="label">X Offset</div>
+            <input type="range"
+                   id="sourceX"
+                   min="-4"
+                   max="4"
+                   step="0.01"
+                   value="0">
+            <div class="display"
+                 id="sourceXValue">
+            </div>
+        </div>
 
+        <div class="control-block">
+            <div class="label">Y Offset</div>
+            <input type="range"
+                   id="sourceY"
+                   min="-4"
+                   max="4"
+                   step="0.01"
+                   value="0">
+            <div class="display"
+                 id="sourceYValue">
+            </div>
+        </div>
+
+        <div class="control-block">
+            <div class="label">Source Size</div>
+            <input type="range"
+                   id="sigma"
+                   min="0.02"
+                   max="0.3"
+                   step="0.01"
+                   value="0.08">
+            <div class="display"
+                 id="sigmaValue">
+            </div>
+        </div>
+    </div>
 </div>
-<div class="controls">
-    <div class="control-block">
-
-        <div class="label">Lens Z</div>
-
-        <input type="range"
-               id="zLens"
-               min="0.01"
-               max="3"
-               step="0.01"
-               value="0.2">
-
-        <div class="display"
-             id="zLensValue">
-        </div>
-    </div>
-
-    <div class="control-block">
-        <div class="label">Source Z</div>
-
-        <input type="range"
-               id="zSource"
-               min="0.05"
-               max="6"
-               step="0.01"
-               value="1.0">
-
-        <div class="display"
-             id="zSourceValue">
-        </div>
-    </div>
-
-    <div class="control-block">
-        <div class="label">Optical Axis X</div>
-
-        <input type="range"
-               id="axisX"
-               min="-4"
-               max="4"
-               step="0.01"
-               value="0">
-
-        <div class="display"
-             id="opticalAxisXValue">
-        </div>
-    </div>
-
-    <div class="control-block">
-        <div class="label">Optical Axis Y</div>
-
-        <input type="range"
-               id="axisY"
-               min="-4"
-               max="4"
-               step="0.01"
-               value="0">
-
-        <div class="display"
-             id="opticalAxisYValue">
-        </div>
-    </div>
-</div>
-
 
 
 <script>
@@ -870,7 +1154,7 @@ const targetSourceY = (Math.random() * 2 - 1) * targetRange;
 const baseScale = 4;
 let scale = baseScale;
 const minScale = 1;
-const maxScale = 16;
+const maxScale = 8;
 const zoomFactor = 1.2;
 let viewCenterX = 0;
 let viewCenterY = 0;
@@ -887,6 +1171,10 @@ function setZoom(nextScale, anchorX = canvas.width / 2, anchorY = canvas.height 
     viewCenterX += localX * (oldScale - newScale);
     viewCenterY += localY * (oldScale - newScale);
     scale = newScale;
+    const zoomSlider = document.getElementById("zoomSlider");
+    const zoomValue = document.getElementById("zoomValue");
+    if (zoomSlider) zoomSlider.value = scale;
+    if (zoomValue) zoomValue.textContent = scale.toFixed(1) + "×";
     renderLens();
 }
 
@@ -897,11 +1185,16 @@ function zoomAtPointer(direction, event) {
     setZoom(scale * (direction > 0 ? zoomFactor : 1 / zoomFactor), anchorX, anchorY);
 }
 
+canvas.addEventListener("wheel", event => {
+    event.preventDefault();
+    zoomAtPointer(event.deltaY > 0 ? 1 : -1, event);
+}, { passive: false });
+
 
 
 let lensCenterX = 0;
 let lensCenterY = 0;
-let dragTarget = "source";
+let dragTarget = "system";
 
 
 function getTheme(variable) {
@@ -966,8 +1259,18 @@ function deflection(thetaX, thetaY, thetaE, f, phiDeg) {
     return { x: alphaX, y: alphaY };
 }
 
-function toggleInfo(){
-    document.getElementById("overlay").classList.toggle("active");
+function toggleInfo(section = "overview"){
+    const overlay = document.getElementById("overlay");
+    const wasOpen = overlay.classList.contains("active");
+    if (wasOpen) {
+        overlay.classList.remove("active");
+        return;
+    }
+
+    document.querySelectorAll(".info-modal-content").forEach(panel => {
+        panel.style.display = panel.dataset.infoSection === section ? "block" : "none";
+    });
+    overlay.classList.add("active");
 }
 
 function closeInfo(event){
@@ -998,12 +1301,18 @@ function drawGrid() {
 }
 
 function toggleDragTarget() {
-    dragTarget = dragTarget === "source" ? "lens" : "source";
+    const modes = ["source", "lens", "system"];
+    dragTarget = modes[(modes.indexOf(dragTarget) + 1) % modes.length];
 
-    const button = document.getElementById("targetToggle");
-    button.textContent = dragTarget === "source" ? "Drag: Source" : "Drag: Lens";
-    button.setAttribute("aria-pressed", dragTarget === "lens" ? "true" : "false");
+    const selectedObjectWord = document.getElementById("selectedObjectWord");
+    selectedObjectWord.textContent = dragTarget;
+    selectedObjectWord.style.color = dragTarget === "source" ? "#62d9ff" : dragTarget === "lens" ? "#ff8a3d" : "#ffffff";
+    selectedObjectWord.style.textShadow = dragTarget === "source" ? "0 0 10px #62d9ff" : dragTarget === "lens" ? "0 0 10px #ff8a3d" : "0 0 10px #ffffff";
 
+    const infoText = document.querySelector(".info");
+    infoText.firstChild.textContent = dragTarget === "system" ? "Drag on the display to move the " : "Drag on the display to move the ";
+
+    canvas.style.cursor = dragTarget === "system" ? "grab" : "crosshair";
     hoveredMarker = null;
     renderLens();
 }
@@ -1011,16 +1320,29 @@ function toggleDragTarget() {
 let showPositionMarkers = true;
 let hoveredMarker = null;
 
-function togglePositionMarkers() {
-    showPositionMarkers = !showPositionMarkers;
-    if (!showPositionMarkers) hoveredMarker = null;
+function toggleViewMenu() {
+    const menu = document.getElementById("viewOptions");
+    const button = document.getElementById("viewToggle");
+    const isOpen = menu.classList.toggle("active");
+    button.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
 
-    const button = document.getElementById("markerToggle");
-    button.textContent = showPositionMarkers ? "Hide Markers" : "Show Markers";
-    button.setAttribute("aria-pressed", showPositionMarkers ? "true" : "false");
+function updateDisplayOptions() {
+    const showCoordinates = document.getElementById("showCoordinates").checked;
+    const showDistanceBars = document.getElementById("showDistanceBars").checked;
+    showPositionMarkers = document.getElementById("showMarkers").checked;
+
+    document.getElementById("sourceCoords").style.display = showCoordinates ? "block" : "none";
+    document.querySelector(".distance-scale").style.display = showDistanceBars ? "block" : "none";
+
+    if (!showPositionMarkers) hoveredMarker = null;
 
     renderLens();
 }
+
+document.querySelectorAll(".view-options input").forEach(input => {
+    input.addEventListener("change", updateDisplayOptions);
+});
 
 function drawOpticalAxisMarker() {
 
@@ -1040,38 +1362,14 @@ function drawOpticalAxisMarker() {
     ctx.save();
 
     // Fixed optical-axis marker.
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-    ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
     ctx.beginPath();
-    ctx.arc(axisX, axisY, 10, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(0, axisY);
+    ctx.lineTo(canvas.width, axisY);
+    ctx.moveTo(axisX, 0);
+    ctx.lineTo(axisX, canvas.height);
     ctx.stroke();
-
-    ctx.setLineDash([4, 3]);
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = "#ffc76c";
-    ctx.beginPath();
-    ctx.arc(axisX, axisY, 9, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(axisX - 15, axisY);
-    ctx.lineTo(axisX - 5, axisY);
-    ctx.moveTo(axisX + 5, axisY);
-    ctx.lineTo(axisX + 15, axisY);
-    ctx.moveTo(axisX, axisY - 15);
-    ctx.lineTo(axisX, axisY - 5);
-    ctx.moveTo(axisX, axisY + 5);
-    ctx.lineTo(axisX, axisY + 15);
-    ctx.stroke();
-
-    ctx.fillStyle = "#fff4dc";
-    ctx.beginPath();
-    ctx.arc(axisX, axisY, 2.2, 0, Math.PI * 2);
-    ctx.fill();
 
     // Source marker: a cyan ring and crosshair that moves when the source is dragged.
     ctx.lineWidth = 4;
@@ -1237,17 +1535,19 @@ function renderLens() {
 
     document.getElementById("phiValue").textContent = phi.toFixed(0) + "°";
     document.getElementById("sigmaValue").textContent = sigma.toFixed(2);
+    document.getElementById("lensXValue").textContent = lensCenterX.toFixed(2) + "″";
+    document.getElementById("lensYValue").textContent = lensCenterY.toFixed(2) + "″";
+    document.getElementById("sourceXValue").textContent = sourceX.toFixed(2) + "″";
+    document.getElementById("sourceYValue").textContent = sourceY.toFixed(2) + "″";
 
     const opticalAxisX = parseFloat(document.getElementById("axisX").value);
     const opticalAxisY = parseFloat(document.getElementById("axisY").value);
 
-    const formatCoordinate = value => (value >= 0 ? "+" : "") + value.toFixed(2) + "″";
+    const formatCoordinate = value => (value >= 0 ? "\u00A0" : "") + value.toFixed(2);
     document.getElementById("sourceCoords").innerHTML = `
         <div class="coordinate-title">COORDINATES</div>
-        <div class="coordinate-row"><span>Source X</span><span>${formatCoordinate(sourceX - opticalAxisX)}</span></div>
-        <div class="coordinate-row"><span>Source Y</span><span>${formatCoordinate(sourceY - opticalAxisY)}</span></div>
-        <div class="coordinate-row"><span>Lens X</span><span>${formatCoordinate(lensCenterX - opticalAxisX)}</span></div>
-        <div class="coordinate-row"><span>Lens Y</span><span>${formatCoordinate(lensCenterY - opticalAxisY)}</span></div>
+        <div class="coordinate-row"><span class="source-coordinate-label">Source</span><span>( ${formatCoordinate(sourceX - opticalAxisX)}, ${formatCoordinate(sourceY - opticalAxisY)} )</span></div>
+        <div class="coordinate-row"><span class="lens-coordinate-label">Lens</span><span>( ${formatCoordinate(lensCenterX - opticalAxisX)}, ${formatCoordinate(lensCenterY - opticalAxisY)} )</span></div>
     `;
 
     document.getElementById("opticalAxisXValue").textContent =
@@ -1255,6 +1555,8 @@ function renderLens() {
 
     document.getElementById("opticalAxisYValue").textContent =
         (opticalAxisY >= 0 ? "+" : "") + opticalAxisY.toFixed(2) + "″";
+
+    document.getElementById("zoomValue").textContent = scale.toFixed(1) + "×";
 
     const width = canvas.width;
 
@@ -1313,25 +1615,20 @@ function renderLens() {
     drawOpticalAxisMarker();
 }
 
-document.getElementById("zoomIn").addEventListener("click", () => {
-    setZoom(scale / zoomFactor);
+
+let lastDragX = 0;
+let lastDragY = 0;
+
+canvas.addEventListener("mousedown", event => {
+    const rect = canvas.getBoundingClientRect();
+    lastDragX = (event.clientX - rect.left) * (canvas.width / rect.width);
+    lastDragY = (event.clientY - rect.top) * (canvas.height / rect.height);
+    if (dragTarget === "system") canvas.style.cursor = "grabbing";
 });
 
-document.getElementById("zoomOut").addEventListener("click", () => {
-    setZoom(scale * zoomFactor);
+canvas.addEventListener("mouseup", () => {
+    canvas.style.cursor = dragTarget === "system" ? "grab" : "crosshair";
 });
-
-document.getElementById("zoomReset").addEventListener("click", () => {
-    scale = baseScale;
-    viewCenterX = 0;
-    viewCenterY = 0;
-    renderLens();
-});
-
-canvas.addEventListener("wheel", event => {
-    event.preventDefault();
-    zoomAtPointer(event.deltaY < 0 ? 1 : -1, event);
-}, { passive: false });
 
 canvas.addEventListener(
     "mousemove",
@@ -1344,15 +1641,31 @@ canvas.addEventListener(
         if (e.buttons === 1) {
             introAnimating = false;
 
+            if (dragTarget === "system") {
+                const deltaX = x - lastDragX;
+                const deltaY = y - lastDragY;
+                viewCenterX -= (deltaX / canvas.width) * 2 * scale;
+                viewCenterY += (deltaY / canvas.height) * 2 * scale;
+                lastDragX = x;
+                lastDragY = y;
+                canvas.style.cursor = "grabbing";
+                renderLens();
+                return;
+            }
+
             const worldX = ((x / canvas.width) - 0.5) * 2 * scale + viewCenterX;
             const worldY = -((y / canvas.height) - 0.5) * 2 * scale + viewCenterY;
 
             if (dragTarget === "source") {
                 sourceX = worldX;
                 sourceY = worldY;
-            } else {
+                document.getElementById("sourceX").value = Math.max(-4, Math.min(4, sourceX));
+                document.getElementById("sourceY").value = Math.max(-4, Math.min(4, sourceY));
+            } else if (dragTarget === "lens") {
                 lensCenterX = worldX;
                 lensCenterY = worldY;
+                document.getElementById("lensX").value = Math.max(-4, Math.min(4, lensCenterX));
+                document.getElementById("lensY").value = Math.max(-4, Math.min(4, lensCenterY));
             }
 
             renderLens();
@@ -1408,6 +1721,28 @@ document.querySelectorAll("input").forEach(input => {
         "input",
         () => requestAnimationFrame(renderLens)
     );
+});
+
+document.getElementById("zoomSlider").addEventListener("input", event => {
+    setZoom(parseFloat(event.target.value));
+});
+
+document.getElementById("lensX").addEventListener("input", event => {
+    lensCenterX = parseFloat(event.target.value);
+});
+
+document.getElementById("lensY").addEventListener("input", event => {
+    lensCenterY = parseFloat(event.target.value);
+});
+
+document.getElementById("sourceX").addEventListener("input", event => {
+    sourceX = parseFloat(event.target.value);
+    introAnimating = false;
+});
+
+document.getElementById("sourceY").addEventListener("input", event => {
+    sourceY = parseFloat(event.target.value);
+    introAnimating = false;
 });
 
 animateSourceIntro();
@@ -1472,23 +1807,75 @@ window.addEventListener("pageshow", () => {
 
     <div class="info-modal">
 
-        <h2>Gravitational Lensing: Singular Isothermal Ellipsoid</h2>
+        <div class="info-modal-content" data-info-section="overview">
+            <h2>Gravitational Lensing: Singular Isothermal Ellipsoid</h2>
+            <p>
+                Gravitational lensing occurs when massive objects warp spacetime, bending the paths of light and other radiation from background sources. The object responsible for the deflection is known as the lens and can range from stars and black holes to entire galaxies.
+                <br><br>
+                According to Fermat's Principle, light follows paths of stationary travel time. This can produce multiple light paths and distorted images. With a Singular Isothermal Ellipsoid (SIE) lens model, up to four images may form depending on the source position relative to the optical axis, with each image potentially differing in magnification and time delay.
+                <br><br>
+                In this simulation of strong lensing, key parameters can be adjusted that may greatly affect the position, intensity, and even the number of resulting images produced by a lens galaxy.
+            </p>
+        </div>
 
-        <p>
-            Gravitational lensing occurs when massive objects warp the fabric of spacetime, 
-            bending the trajectories of light and other radiation from background sources. 
-            The object responsible for the deflection is known as the lens, and can range from stars and black holes 
-            to entire galaxies. 
-            <br><br>
-            According to Fermat's Principle, light always follows paths of stationary travel time, which can produce multiple possible light paths 
-            and distorted images in curved spacetime. Using a lens model known as the Singular Isothermal Ellipsoid (SIE), up to four
-            duplicate images may form depending on the source position relative to the optical axis, with each image potentially differing in magnification and time delay.
+        <div class="info-modal-content" data-info-section="lens" style="display:none;">
+            <h2>Lens Parameters</h2>
+            <p><strong>Lens Position ($\theta_{x},\,\theta_{y}$):</strong> Sets the position of the lens center relative to the coordinate origin.
+            </p>
+            <p><strong>Lens Redshift ($z_L$):</strong> Sets the cosmological redshift of the lens and its angular-diameter distance.
+                $$D_L = \frac{D_C(z_L)}{1+z_L}$$
+                </p>
+            
 
-        </p>
+            <p><strong>Dispersion ($\sigma_v$):</strong> Controls the spread of velocities within a galaxy around the average. Larger values produce stronger deflections that increase the angular scale of the lensed images:
+            $$\theta_E = 4\pi\left(\frac{\sigma_v}{c}\right)^2\frac{D_{LS}}{D_S}$$
+            </p>
+            <p><strong>Ellipticity ($e$):</strong> Controls the flattening of the projected lens model and is determined by its axis ratio.
+            $$e = 1-\frac{b}{a}$$
+            </p>
+            <p><strong>Angle ($\phi$):</strong> Rotates the coordinate system to align with the elliptical len's orientation.
+                <p>
+                    \[
+                    x_{\mathrm{rot}} = \theta_x \cos(\phi) + \theta_y \sin(\phi)
+                    \]
+                </p>
+                
+                <p>
+                    \[
+                    y_{\mathrm{rot}} = -\theta_x \sin(\phi) + \theta_y \cos(\phi)
+                    \]
+                </p>
+            </p>
+        </div>
 
-        <p>
+        <div class="info-modal-content" data-info-section="axis" style="display:none;">
+            <h2>Grid View</h2>
+            <p><strong>Optical Axis ($\vec{\beta} = 0, \vec{\theta} = 0$):</strong> Sets the reference line extending from the observer through the center of the lens.
+                Both the source and lens position are defined with respect to this origin.
+            </p>
 
-        </p>
+            <p><strong>Zoom:</strong> Changes the display magnification, leaving the physical image unchanged.
+            </p>
+        </div>
+
+        <div class="info-modal-content" data-info-section="view" style="display:none;">
+            <h2>Edit View</h2>
+            <p><strong>Coordinates:</strong> Shows the source and lens positions relative to the optical axis, in angular units.</p>
+            <p><strong>Distance Bars:</strong> Shows the observer, lens, and source along the line of sight, with the corresponding comoving distances.</p>
+            <p><strong>Markers:</strong> Shows the optical-axis lines, source marker, and lens-center marker on the lensing display. Hover over a marker to identify it, or select the source or lens as the drag target to keep its label visible.</p>
+        </div>
+
+        <div class="info-modal-content" data-info-section="source" style="display:none;">
+            <h2>Source Parameters</h2>
+            <p><strong>Source Position ($\beta_x,\,\beta_y$):</strong> Sets the angular position of the source relative to the optical axis.
+            </p>
+            <p><strong>Source Redshift ($z_S$):</strong> Sets the source's cosmological redshift and its angular-diameter distance.
+                $$D_S = \frac{D_C(z_S)}{1+z_S}$$
+            </p>
+            <p><strong>Source Size ($\sigma_S$):</strong> Controls the angular size of the background source used in the display. The source profile is represented by a Gaussian distribution.
+            $$I(x,y) \propto \exp\left[-\frac{(x-\beta_x)^2+(y-\beta_y)^2}{2\sigma_S^2}\right]$$
+            </p>
+        </div>
 
     </div>
 
