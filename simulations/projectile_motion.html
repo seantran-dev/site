@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projectile Motion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+
+
+  <style>
+    :root {
+      --theme: #00ff88;
+      --theme-soft: #88ffaa;
+      --theme-dark: #008855;
+      --panel: #080d0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: black;
+      color: var(--theme);
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      opacity: 0;
+      overflow-x: hidden;
+      animation: pageFade 0.5s ease forwards;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .header {
+      margin: 42px 0 8px;
+      padding: 0 15px;
+      color: white;
+      font-size: 52px;
+      text-shadow: 0 0 8px rgba(0, 255, 136, 0.35);
+    }
+
+    .subtitle {
+      margin: 0 15px 20px;
+      color: #8ba99a;
+      font: 14px 'Exo 2', sans-serif;
+      letter-spacing: 1px;
+    }
+
+    .view-switch {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px auto 0;
+    }
+
+    button {
+      color: var(--theme);
+      background: #030705;
+      border: 1px solid var(--theme);
+      border-radius: 7px;
+      padding: 10px 17px;
+      font: 600 13px 'Orbitron', sans-serif;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 3px 0 var(--theme-dark);
+    }
+
+    button:hover {
+      color: white;
+      background: rgba(0, 255, 136, 0.09);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.45), 0 3px 0 var(--theme-dark);
+      transform: translateY(-1px);
+    }
+
+    .info-button,
+    .info-button:hover,
+    .info-button:focus-visible {
+      color: var(--theme-soft);
+    }
+
+    .info-button:hover {
+      background: #030705;
+      transform: translateY(0);
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 10px var(--theme-glow), 0 0 18px var(--theme-glow);
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--theme-dark);
+    }
+
+    button.active {
+      color: black;
+      background: var(--theme);
+      box-shadow: 0 0 13px rgba(0, 255, 136, 0.45);
+    }
+
+    .scene-wrap {
+      width: min(1000px, calc(100% - 30px));
+      margin: 24px auto 0;
+      position: relative;
+    }
+
+    canvas {
+      cursor: grab;
+      touch-action: none;
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      background: #020604;
+      border: 1px solid var(--theme);
+      border-radius: 10px;
+      box-shadow: 0 0 7px rgba(0, 255, 136, 0.45);
+    }
+
+    .scene-tools {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      z-index: 3;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      background: rgba(0, 8, 4, 0.82);
+      border: 1px solid rgba(0, 255, 136, 0.55);
+      border-radius: 6px;
+      color: var(--theme-soft);
+      font: 11px 'Orbitron', sans-serif;
+    }
+    .zoom-control button {
+      width: 27px;
+      height: 27px;
+      padding: 0;
+      border: 1px solid var(--theme);
+      border-radius: 4px;
+      background: rgba(0, 30, 15, 0.9);
+      color: var(--theme-soft);
+      font: bold 18px 'Orbitron', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(0, 130, 70, 0.75);
+    }
+    .zoom-control button:hover { background: rgba(0, 70, 35, 0.95); }
+    .zoom-control button:active { transform: translateY(2px); box-shadow: none; }
+    canvas.dragging { cursor: grabbing; }
+
+    .math-toggle {
+      padding: 7px 10px;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .math-overlay {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 2;
+      display: none;
+      width: min(390px, calc(100% - 28px));
+      padding: 12px 15px;
+      text-align: left;
+      color: #eafff2;
+      background: rgba(0, 8, 4, 0.91);
+      border: 1px solid rgba(0, 255, 136, 0.75);
+      border-radius: 7px;
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.2);
+      font-family: 'Exo 2', sans-serif;
+      pointer-events: none;
+    }
+    .math-overlay.visible { display: block; }
+    .math-title {
+      margin-bottom: 7px;
+      color: var(--theme-soft);
+      font: 600 11px 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+    }
+    .math-equation {
+      margin: 5px 0;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .math-equation strong { color: #ffffff; font-weight: 600; }
+
+    .scene-label {
+      position: absolute;
+      top: 13px;
+      left: 16px;
+      color: rgba(136, 255, 170, 0.72);
+      font: 11px 'Orbitron', sans-serif;
+      letter-spacing: 1.5px;
+      pointer-events: none;
+    }
+
+    .dashboard {
+      width: min(1000px, calc(100% - 30px));
+      margin: 22px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      text-align: left;
+      align-items: start;
+    }
+
+    .panel {
+      position: relative;
+      min-width: 0;
+      padding: 18px 20px 20px;
+      border: 1px solid var(--theme);
+      border-radius: 10px;
+      box-shadow: 0 0 6px rgba(0, 255, 136, 0.35);
+      background: rgba(0, 255, 136, 0.018);
+    }
+
+    .panel-title {
+      margin: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+      color: #caffdf;
+      font: 500 clamp(23px, 2.7vw, 29px) 'Orbitron', sans-serif;
+      letter-spacing: -0.6px;
+      text-align: center;
+      text-shadow:
+        0 0 4px rgba(0, 255, 136, 0.85),
+        0 0 10px rgba(0, 255, 136, 0.55),
+        0 0 20px rgba(0, 255, 136, 0.28);
+    }
+
+
+    .heading-with-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .heading-with-info .info-button {
+      align-self: center;
+      position: relative;
+      top: 0;
+      width: 39px;
+      min-width: 39px;
+      height: 34px;
+      font-size: 16px;
+    }
+
+    .header-wrap .info-button {
+      align-self: center;
+      position: relative;
+      top: 0;
+      width: 66px;
+      min-width: 66px;
+      height: 57px;
+      border-radius: 8px;
+      font-size: 31px;
+    }
+
+    .info-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 31px;
+      min-width: 36px;
+      padding: 0;
+      border: 2px solid var(--theme);
+      border-radius: 7px;
+      color: var(--theme-soft);
+      font: 600 15px 'Exo 2', sans-serif;
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 7px rgba(0, 255, 136, 0.22);
+      transform: translateY(0);
+      transition: box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .info-button:hover,
+    .info-button:hover i {
+      color: var(--theme-soft) !important;
+    }
+
+    .info-button:hover {
+      background: #030705 !important;
+      border-color: var(--theme) !important;
+      transform: translateY(0) !important;
+      box-shadow:
+        0 4px 0 var(--theme-dark),
+        0 0 7px 1px rgba(0, 255, 136, 0.75),
+        0 0 18px rgba(0, 255, 136, 0.55) !important;
+      filter: none;
+    }
+
+    .info-button:active {
+      transform: translateY(4px) !important;
+      box-shadow: 0 0 0 var(--theme-dark) !important;
+    }
+
+    .header-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      margin: 42px 15px 8px;
+    }
+
+    .header-wrap .header { margin: 0; }
+
+    .info-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.82);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .info-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .info-dialog {
+      width: 900px;
+      max-width: 85vw;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 30px;
+      border: 1px solid var(--theme);
+      border-radius: 8px;
+      background: #050505;
+      box-shadow: 0 0 20px var(--theme-glow), 0 0 34px rgba(0, 255, 136, 0.16);
+      color: white;
+      text-align: left;
+      font: 20px/1.7 'Exo 2', sans-serif;
+      scrollbar-width: none;
+    }
+
+    .info-dialog::-webkit-scrollbar { display: none; }
+
+    .info-dialog h3 {
+      margin: 0 42px 14px 0;
+      color: var(--theme-soft);
+      font: 30px 'Orbitron', sans-serif;
+      text-shadow: 0 0 8px var(--theme-glow);
+    }
+
+    .info-dialog p { margin: 0 0 14px; }
+    .info-dialog .equation {
+      margin: 0px 0 6px;
+      padding: 0px;
+      color: #ffffff;
+      text-align: center;
+      font-size: 20px;
+      overflow-x: visible;
+      text-shadow: none;
+    }
+
+    .info-dialog .equation mjx-container {
+      color: #ffffff !important;
+    }
+
+    .info-dialog .dialog-close {
+      float: right;
+      min-width: 34px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-size: 16px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+    }
+
+    .control {
+      min-width: 0;
+    }
+
+    .parameter-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 112px;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      padding-right: 12px;
+    }
+
+    .parameter-row:last-child { margin-bottom: 0; }
+
+    .parameter-row .symbol {
+      font-size: 28px;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .parameter-row input[type="range"] {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .parameter-value {
+      color: #caffdf;
+      font: 24px 'Orbitron', sans-serif;
+      text-align: center;
+      text-shadow: 0 0 5px rgba(0, 255, 136, 0.7), 0 0 12px rgba(0, 255, 136, 0.3);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      background: #000;
+      border: 3px solid var(--theme);
+      border-radius: 10px;
+      outline: none;
+      box-shadow: 0 3px 0 var(--theme-dark);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: black;
+      border: 2px solid var(--theme);
+      box-shadow: 0 2px 0 var(--theme-dark);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: black;
+      border: 2px solid var(--theme);
+    }
+
+    .response-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .response-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 9px 10px;
+    }
+
+    .response-row .label {
+      color: #ffffff;
+      font: 24px 'Orbitron', sans-serif;
+      width: 175px;
+      text-align: left;
+      flex: 0 0 175px;
+      white-space: nowrap;
+      letter-spacing: 0;
+      text-shadow: none;
+    }
+
+    .response-row .value {
+      color: #caffdf;
+      font: 24px 'Orbitron', sans-serif;
+      text-align: right;
+      text-shadow:
+        0 0 5px rgba(0, 255, 136, 0.7),
+        0 0 12px rgba(0, 255, 136, 0.3);
+      white-space: nowrap;
+      transition: color 180ms ease, text-shadow 180ms ease;
+    }
+
+    .response-row .value.pending {
+      color: #ff7777;
+      text-shadow:
+        0 0 5px rgba(255, 65, 65, 0.7),
+        0 0 12px rgba(255, 65, 65, 0.3);
+    }
+
+    .response-column {
+      min-width: 0;
+    }
+
+    .response-column .actions {
+      display: flex;
+      justify-content: stretch;
+      flex-wrap: nowrap;
+      gap: 12px;
+      margin: 12px 0 0;
+      width: 100%;
+    }
+
+    .response-column .actions button {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 52px;
+      padding: 13px 10px;
+      font-size: 13px;
+    }
+
+    .note {
+      max-width: 850px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+      color: #789184;
+      font: 13px/1.6 'Exo 2', sans-serif;
+    }
+
+    .back-button {
+      position: fixed;
+      top: -20px;
+      left: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      text-decoration: none;
+      color: white;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0);
+      font-size: 24px;
+      font-family: 'Orbitron', sans-serif;
+      box-shadow: 0 0 0 var(--theme-glow);
+      z-index: 1000;
+      transition: text-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-button .return {
+      font-size: 32px;
+      transition: transform 0.2s ease, text-shadow 0.3s ease;
+    }
+
+    .back-button:hover .return {
+      transform: scale(1.05);
+      text-shadow: 0 0 12px #ff6600;
+    }
+
+    @media (max-width: 700px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .scene-wrap { margin-top: 18px; }
+    }
+
+    @media (max-width: 430px) {
+      .view-switch { gap: 7px; }
+      .view-switch button { padding: 9px 11px; font-size: 11px; }
+      .panel { padding: 16px; }
+      .response-row .label { width: 120px; flex-basis: 120px; font-size: 13px; }
+      .response-row .value { font-size: 14px; }
+    }
+  </style>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</head>
+
+<body>
+  <div class="header-wrap"><h1 class="header">Projectile Motion</h1><button class="info-button" aria-label="More information about projectile motion" onclick="showInfo('overview')"><i class="fa-solid fa-circle-info"></i></button></div>
+  <div class="view-switch">
+    <button id="plainButton" class="active" onclick="setView('plain')"><i class="fa-solid fa-chart-line"></i> Coordinate View</button>
+    <button id="realButton" onclick="setView('real')"><i class="fa-solid fa-crosshairs"></i> Field View</button>
+  </div>
+
+  <div class="scene-wrap">
+    <div class="scene-tools">
+      <button type="button" class="math-toggle" id="componentsToggle" onclick="toggleComponents()">↗ COMPONENTS: OFF</button>
+    </div>
+    <canvas id="scene" width="1000" height="500"></canvas>
+    <div class="math-overlay" id="mathOverlay" aria-live="polite">
+      <div class="math-title">INITIAL VELOCITY COMPONENTS</div>
+      <div class="math-equation" id="velocityXMath"></div>
+      <div class="math-equation" id="velocityYMath"></div>
+    </div>
+    <div class="scene-label" id="sceneLabel">COORDINATE VIEW</div>
+  </div>
+
+  <div class="dashboard">
+    <section class="panel">
+      <div class="heading-with-info"><h2 class="panel-title">Input Parameters</h2><button class="info-button" aria-label="More information about input parameters" onclick="showInfo('parameters')"><i class="fa-solid fa-circle-info"></i></button></div>
+      <div class="controls">
+        <div class="control parameter-row"><span class="symbol">x₀</span><input id="x0" type="range" min="-50" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="xLabel">0 m</span></div>
+        <div class="control parameter-row"><span class="symbol">y₀</span><input id="y0" type="range" min="0" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="yLabel">0 m</span></div>
+        <div class="control parameter-row"><span class="symbol">v₀</span><input id="speed" type="range" min="5" max="100" step="1" value="35" oninput="updateParameters()"><span class="parameter-value" id="speedLabel">35 m/s</span></div>
+        <div class="control parameter-row"><span class="symbol">θ</span><input id="angle" type="range" min="0" max="90" step="1" value="45" oninput="updateParameters()"><span class="parameter-value" id="angleLabel">45°</span></div>
+        <div class="control parameter-row"><span class="symbol">g</span><input id="gravity" type="range" min="1" max="20" step="0.01" value="9.81" oninput="updateParameters()"><span class="parameter-value" id="gravityLabel">9.81 m/s²</span></div>
+        <div class="control parameter-row"><span class="symbol">t</span><input id="rate" type="range" min="0.25" max="3" step="0.05" value="1" oninput="updateParameters()"><span class="parameter-value" id="rateLabel">1.0×</span></div>
+        
+        
+        
+        
+        
+        
+      </div>
+    </section>
+
+    <div class="response-column">
+      <section class="panel">
+      <div class="heading-with-info"><h2 class="panel-title">Response Variables</h2><button class="info-button" aria-label="More information about response variables" onclick="showInfo('responses')"><i class="fa-solid fa-circle-info"></i></button></div>
+      <div class="response-list">
+        <div class="response-row"><span class="label">Position</span><span class="value" id="positionValue">(0.00, 0.00) m</span></div>
+        <div class="response-row"><span class="label">Velocity</span><span class="value" id="currentSpeedValue">35.00 m/s</span></div>
+        <div class="response-row"><span class="label">Max Height</span><span class="value" id="heightValue">— m</span></div>
+        <div class="response-row"><span class="label">Range</span><span class="value" id="rangeValue">— m</span></div>
+        <div class="response-row"><span class="label">Time</span><span class="value" id="timeValue">0.00 s</span></div>
+        
+        
+        
+        
+        
+        
+      </div>
+      </section>
+      <div class="actions">
+        <button onclick="toggleRun()" id="runButton"><i class="fa-solid fa-play"></i> Launch</button>
+        <button onclick="resetSimulation()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">Ideal projectile motion: air resistance and wind are neglected.</p>
+
+  <a href="../index.html" class="back-button" id="backButton">
+    <h2 class="return"><i class="fa-regular fa-rectangle-xmark"></i><span style="margin-right:8px;">&nbsp;Exit</span></h2>
+  </a>
+
+
+  <div class="info-overlay" id="infoOverlay" onclick="if(event.target === this) closeInfo()">
+    <div class="info-dialog" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <button class="dialog-close" aria-label="Close information" onclick="closeInfo()"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="infoTitle"></h3>
+      <div id="infoBody"></div>
+    </div>
+  </div>
+
+  <script>
+
+    const infoContent = {
+      overview: {
+        title: "Projectile Motion",
+        body: `
+          <p>One of the first topics taught in physics, yet one of the last to click for me...</p>
+        `
+      },
+      parameters: {
+        title: "Input Parameters",
+        body: `
+          <p>These controls define the projectile's initial conditions and simulation settings.</p>
+          <div class="equation">\\[x_0,\\quad y_0,\\quad v_0,\\quad \\theta,\\quad g\\]</div>
+          <p>Initial speed \\(v_0\\) sets the launch velocity; launch angle \\(\\theta\\) determines its direction; gravity \\(g\\) sets the downward acceleration; and launch coordinates \\(x_0\\) and \\(y_0\\) define the starting position.</p>
+          <p>Simulation speed controls how quickly the animation runs, not the underlying physics.</p>
+        `
+      },
+      responses: {
+        title: "Response Variables",
+        body: `
+          <p>Position ($x(t), y(t)$): The projectile's offset from the origin in coordinate space</p>
+          <div class="equation">\\[x(t) = x_0 + v_0\\cos(\\theta)t  \\qquad  y(t) = y_0 + v_0\\sin(\\theta)t - \\frac{1}{2}gt^2\\]</div>
+
+          <p>Velocity ($v$): Vector combination of horizontal ($v_x$) and vertical ($v_y$) velocity components</p>
+          <div class="equation">\\[ v_x = v_0\\cos(\\theta)  \\qquad  v_y = v_0\\sin(\\theta) \\]</div>
+          <div class="equation">\\[v = \\sqrt{v_x^2 + v_y^2}\\]</div>
+
+          <p>Max Height (H): The largest vertical offset of the projectile throughout its trajectory</p>
+          <div class="equation">\\[H_{\\mathrm{max}} = y_0 + \\frac{v_0\\sin(\\theta)^2}{2g}\\]</div>
+
+          <p>Range (R): The total horizontal displacement of the projectile</p>
+          <div class="equation">\\[R = v_xT\\]</div>
+
+          <p>Flight Time (T): The total time the projectile spends in the air</p>
+          <div class="equation">\\[T = \\frac{v_0\\sin(\\theta)+\\sqrt{(v_0\\sin(\\theta)^2+2gy_0)}}{g}\\]</div>
+        `
+      }
+    };
+
+    function showInfo(type) {
+      const infoOverlay = document.getElementById("infoOverlay");
+      const infoTitle = document.getElementById("infoTitle");
+      const infoBody = document.getElementById("infoBody");
+
+      if (!infoContent[type]) return;
+
+      infoTitle.textContent = infoContent[type].title;
+
+      if (window.MathJax && MathJax.typesetClear) {
+        MathJax.typesetClear([infoBody]);
+      }
+
+      infoBody.innerHTML = infoContent[type].body;
+      infoOverlay.classList.add("open");
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([infoBody]).catch(error => {
+          console.error("MathJax rendering error:", error);
+        });
+      }
+    }
+
+    function closeInfo() {
+      document.getElementById("infoOverlay").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeInfo();
+    });
+
+    const canvas = document.getElementById("scene");
+    const displayCtx = canvas.getContext("2d");
+    const layerCanvas = document.createElement("canvas");
+    layerCanvas.width = canvas.width;
+    layerCanvas.height = canvas.height;
+    const ctx = layerCanvas.getContext("2d");
+    let fieldCameraScale = 1;
+    let fieldCameraAnchorX = canvas.width / 2;
+    let fieldCameraAnchorY = canvas.height / 2;
+
+    let view = "plain";
+    let running = false;
+    let elapsed = 0;
+    let lastFrame = 0;
+    let landed = false;
+    let hasLaunched = false;
+    let impactTime = 0;
+    let zoom = 1;
+    let autoFitOnLaunch = false;
+    // Interactive viewport controls: wheel zoom and pointer-drag panning.
+    let cameraZoom = 1;
+    let cameraOffsetX = 0;
+    let cameraOffsetY = 0;
+    let isDraggingCanvas = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+
+    const params = {
+      speed: 35,
+      angle: 45,
+      gravity: 9.81,
+      x0: 0,
+      y0: 0,
+      rate: 1
+    };
+
+    function readParameters() {
+      params.speed = Number(document.getElementById("speed").value);
+      params.angle = Number(document.getElementById("angle").value);
+      params.gravity = Number(document.getElementById("gravity").value);
+      params.x0 = Number(document.getElementById("x0").value);
+      params.y0 = Number(document.getElementById("y0").value);
+      params.rate = Number(document.getElementById("rate").value);
+    }
+
+    function getResults() {
+      const a = params.angle * Math.PI / 180;
+      const vx = params.speed * Math.cos(a);
+      const vy = params.speed * Math.sin(a);
+      const discriminant = vy * vy + 2 * params.gravity * params.y0;
+      const flight = (vy + Math.sqrt(discriminant)) / params.gravity;
+      const range = vx * flight;
+      const maxHeight = params.y0 + (vy * vy) / (2 * params.gravity);
+      return { a, vx, vy, flight, range, maxHeight };
+    }
+
+    function positionAt(t) {
+      const { vx, vy } = getResults();
+      return {
+        x: params.x0 + vx * t,
+        y: params.y0 + vy * t - 0.5 * params.gravity * t * t
+      };
+    }
+
+    function updateMathReadout() {
+      const angle = params.angle;
+      const vx = params.speed * Math.cos(angle * Math.PI / 180);
+      const vy = params.speed * Math.sin(angle * Math.PI / 180);
+      document.getElementById("velocityXMath").innerHTML =
+        `v<sub>x</sub> = v₀ cos(θ) = ${params.speed.toFixed(1)} cos(${angle}°) = <strong>${vx.toFixed(2)} m/s</strong>`;
+      document.getElementById("velocityYMath").innerHTML =
+        `v<sub>y</sub> = v₀ sin(θ) = ${params.speed.toFixed(1)} sin(${angle}°) = <strong>${vy.toFixed(2)} m/s</strong>`;
+    }
+
+    function toggleComponents() {
+      const button = document.getElementById("componentsToggle");
+      const isVisible = button.classList.toggle("active");
+      button.textContent = isVisible ? "↗ COMPONENTS: ON" : "↗ COMPONENTS: OFF";
+      draw();
+    }
+
+    function toggleMathMode() {
+      const overlay = document.getElementById("mathOverlay");
+      const button = document.getElementById("mathToggle");
+      const isVisible = overlay.classList.toggle("visible");
+      button.classList.toggle("active", isVisible);
+      button.textContent = isVisible ? "∑ MATH: ON" : "∑ MATH: OFF";
+      draw();
+    }
+
+    function updateParameters() {
+      readParameters();
+      updateMathReadout();
+      document.getElementById("speedLabel").textContent = params.speed + " m/s";
+      document.getElementById("angleLabel").textContent = params.angle + "°";
+      document.getElementById("gravityLabel").textContent = params.gravity.toFixed(2) + " m/s²";
+      document.getElementById("xLabel").textContent = params.x0 + " m";
+      document.getElementById("yLabel").textContent = params.y0 + " m";
+      document.getElementById("rateLabel").textContent = params.rate.toFixed(2) + "×";
+      resetSimulation();
+    }
+
+    function adjustZoom(factor) {
+      zoom *= factor;
+      draw();
+    }
+
+    // Drag the canvas to pan the view. Wheel up zooms in; wheel down zooms out.
+    function canvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height
+      };
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      isDraggingCanvas = true;
+      const point = canvasPoint(event);
+      lastPointerX = point.x;
+      lastPointerY = point.y;
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", event => {
+      if (!isDraggingCanvas) return;
+      const point = canvasPoint(event);
+      cameraOffsetX += point.x - lastPointerX;
+      // Field View panning is horizontal only; vertical dragging would
+      // alter the vertical world window and distort the tank/scaffolding.
+      lastPointerX = point.x;
+      lastPointerY = point.y;
+      draw();
+    });
+
+    function stopCanvasDrag() {
+      isDraggingCanvas = false;
+      canvas.classList.remove("dragging");
+    }
+    canvas.addEventListener("pointerup", stopCanvasDrag);
+    canvas.addEventListener("pointercancel", stopCanvasDrag);
+    canvas.addEventListener("lostpointercapture", stopCanvasDrag);
+
+    canvas.addEventListener("wheel", event => {
+      event.preventDefault();
+      // Wheel and the +/− buttons modify the same shared zoom factor.
+      adjustZoom(event.deltaY < 0 ? 1.12 : 1 / 1.12);
+    }, { passive: false });
+
+
+    function setView(nextView) {
+      // Returning to Coordinate View restores the default framing rather than
+      // carrying over any pan or zoom from the interactive Field View.
+      if (nextView === "plain") {
+        zoom = 1;
+        cameraZoom = 1;
+        cameraOffsetX = 0;
+        cameraOffsetY = 0;
+      }
+      view = nextView;
+      document.getElementById("plainButton").classList.toggle("active", view === "plain");
+      document.getElementById("realButton").classList.toggle("active", view === "real");
+      document.getElementById("sceneLabel").textContent =
+        view === "plain" ? "COORDINATE VIEW" : "FIELD VIEW";
+      document.getElementById("componentsToggle").style.display = view === "plain" ? "block" : "none";
+      if (view !== "plain") {
+        document.getElementById("mathOverlay").classList.remove("visible");
+        document.getElementById("componentsToggle").classList.remove("active");
+        document.getElementById("componentsToggle").textContent = "↗ COMPONENTS: OFF";
+      }
+      draw();
+    }
+
+    function toggleRun() {
+      if (landed) resetSimulation();
+      if (!running) {
+        autoFitOnLaunch = true;
+        hasLaunched = true;
+      }
+      running = !running;
+      updateRunButton();
+      if (running) lastFrame = performance.now();
+    }
+
+    function updateRunButton() {
+      document.getElementById("runButton").innerHTML = running
+        ? '<i class="fa-solid fa-pause"></i> Pause'
+        : '<i class="fa-solid fa-play"></i> ' + (landed ? "Replay" : elapsed > 0 ? "Resume" : "Launch");
+    }
+
+    function resetSimulation() {
+      autoFitOnLaunch = false;
+      elapsed = 0;
+      running = false;
+      landed = false;
+      hasLaunched = false;
+      impactTime = 0;
+      updateRunButton();
+      updateReadouts();
+      draw();
+    }
+
+    function updateReadouts() {
+      const r = getResults();
+      const p = positionAt(Math.min(elapsed, r.flight));
+      const timeValue = document.getElementById("timeValue");
+      timeValue.textContent = elapsed.toFixed(2) + " s";
+      timeValue.classList.toggle("pending", hasLaunched && !landed);
+      const timeToApex = r.vy > 0 ? r.vy / params.gravity : 0;
+      const peakTimeReached = Math.min(elapsed, timeToApex);
+      const maxHeightReached = params.y0 + r.vy * peakTimeReached
+        - 0.5 * params.gravity * peakTimeReached * peakTimeReached;
+      const heightValue = document.getElementById("heightValue");
+      heightValue.textContent = maxHeightReached.toFixed(2) + " m";
+      const heightReached = r.vy <= 0 || elapsed >= timeToApex;
+      heightValue.classList.toggle("pending", hasLaunched && !heightReached);
+
+      const maxRangeReached = Math.abs(r.vx * Math.min(elapsed, r.flight));
+      const rangeValue = document.getElementById("rangeValue");
+      rangeValue.textContent = maxRangeReached.toFixed(2) + " m";
+      rangeValue.classList.toggle("pending", hasLaunched && !landed);
+
+      const vx = r.vx;
+      const vy = r.vy - params.gravity * Math.min(elapsed, r.flight);
+      document.getElementById("positionValue").textContent =
+        `${p.x.toFixed(2)}, ${Math.max(0, p.y).toFixed(2)} m`;
+      document.getElementById("currentSpeedValue").textContent = Math.sqrt(vx * vx + vy * vy).toFixed(2) + " m/s";
+      return p;
+    }
+
+    function roundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawGrid(left, top, width, height, xMax, yMax, xMin = 0) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(77,166,255,0.13)";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "rgba(136,255,170,0.65)";
+      ctx.font = "12px 'Exo 2'";
+      const xSpan = xMax - xMin;
+      const xStep = niceStep(xSpan / 8);
+      const yStep = niceStep(yMax / 5);
+
+      for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 0.001; x += xStep) {
+        const px = left + (x - xMin) / xSpan * width;
+        ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, top + height); ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillText(x.toFixed(xStep < 1 ? 1 : 0), px, top + height + 20);
+      }
+
+      for (let y = 0; y <= yMax + 0.001; y += yStep) {
+        const py = top + height - y / yMax * height;
+        ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(left + width, py); ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(y.toFixed(yStep < 1 ? 1 : 0), left - 10, py + 4);
+      }
+
+      ctx.strokeStyle = "rgba(136,255,170,0.75)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(left, top); ctx.lineTo(left, top + height); ctx.lineTo(left + width, top + height);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function niceStep(raw) {
+      const power = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 0.0001))));
+      const n = raw / power;
+      return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * power;
+    }
+
+    function drawPlain() {
+      // Coordinate View uses a solid black plotting background.
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const r = getResults();
+      const left = 65, top = 48, width = 880, height = 370;
+      const plotAspect = width / height;
+      // Establish a base frame that fits the complete trajectory, then apply
+      // the user's zoom factor to that frame. This keeps zoom effective even
+      // when the trajectory itself is wider than the default view.
+      const requiredYMax = Math.max(r.maxHeight * 1.18, 12);
+      const fittedXSpan = Math.max(110, r.range + 30, requiredYMax * plotAspect);
+      const xSpan = fittedXSpan / zoom;
+      const xMin = params.x0 - xSpan * 0.14;
+      const xMax = xMin + xSpan;
+      const yMax = xSpan / plotAspect;
+      drawGrid(left, top, width, height, xMax, yMax, xMin);
+
+      const mapX = x => left + (x - xMin) / (xMax - xMin) * width;
+      const mapY = y => top + height - y / yMax * height;
+
+      // Mark the world origin with a fixed vertical reference line when visible.
+      if (xMin <= 0 && xMax >= 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(136,255,170,0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(mapX(0), top);
+        ctx.lineTo(mapX(0), top + height);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Fixed dashed guides show the initial launch offsets only.
+      // Draw them regardless of whether the world origin is currently in view;
+      // the canvas naturally clips any portion that lies beyond the plot.
+      ctx.save();
+      ctx.strokeStyle = "rgba(77,166,255,0.8)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+
+      // Initial horizontal offset: origin to the launch position.
+      // Clamp the origin-side endpoint to the visible y-axis edge so the
+      // guide never extends into the area left of the plot.
+      ctx.beginPath();
+      ctx.moveTo(Math.max(left, mapX(0)), mapY(params.y0));
+      ctx.lineTo(mapX(params.x0), mapY(params.y0));
+      ctx.stroke();
+
+      // Initial vertical offset: launch position down to the x-axis.
+      ctx.beginPath();
+      ctx.moveTo(mapX(params.x0), mapY(params.y0));
+      ctx.lineTo(mapX(params.x0), mapY(0));
+      ctx.stroke();
+      ctx.restore();
+
+      const p = positionAt(Math.min(elapsed, r.flight));
+      const projectileX = mapX(p.x);
+      const projectileY = mapY(Math.max(0, p.y));
+
+      // Dashed white projection guides connect the projectile to both axes.
+      // They belong to the components overlay: hidden while Components is off.
+      // The vertical guide is replaced by the permanent height marker at the apex.
+      // The horizontal guide is replaced by the range marker after impact.
+      const timeToApex = r.vy > 0 ? r.vy / params.gravity : 0;
+      const apexReached = hasLaunched && r.vy > 0 && elapsed >= timeToApex;
+      const componentsEnabled = document.getElementById("componentsToggle").classList.contains("active");
+      if (componentsEnabled) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.78)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        if (!landed) {
+          ctx.moveTo(projectileX, projectileY);
+          ctx.lineTo(mapX(0), projectileY);
+        }
+        if (!apexReached) {
+          ctx.moveTo(projectileX, projectileY);
+          ctx.lineTo(projectileX, mapY(0));
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw permanent dimension markers with inward-facing arrowheads.
+      function drawDimensionArrow(x1, y1, x2, y2, headSize = 7) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const drawHead = (x, y, direction) => {
+          const a = angle + (direction === "start" ? Math.PI : 0);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - Math.cos(a - Math.PI / 6) * headSize, y - Math.sin(a - Math.PI / 6) * headSize);
+          ctx.lineTo(x - Math.cos(a + Math.PI / 6) * headSize, y - Math.sin(a + Math.PI / 6) * headSize);
+          ctx.closePath();
+          ctx.fill();
+        };
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        drawHead(x1, y1, "start");
+        drawHead(x2, y2, "end");
+      }
+
+      // Once the projectile reaches its apex, retain a solid height marker.
+      if (apexReached) {
+        const apexX = params.x0 + r.vx * timeToApex;
+        const x = mapX(apexX);
+        const topY = mapY(r.maxHeight);
+        const bottomY = mapY(0);
+        const inset = 9;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.95)";
+        ctx.fillStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([]);
+        ctx.font = "600 15px 'Exo 2'";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const midY = (topY + bottomY) / 2;
+        // Keep the height marker as one continuous line, with its label to the right.
+        drawDimensionArrow(x, bottomY - inset, x, topY + inset);
+        ctx.fillText(`H = ${r.maxHeight.toFixed(2)} m`, x + 12, midY);
+        ctx.restore();
+      }
+
+      // At impact, replace the moving horizontal guide with a solid range marker.
+      if (landed) {
+        const launchX = mapX(params.x0);
+        const impactX = mapX(params.x0 + r.range);
+        const axisY = mapY(0);
+        const direction = Math.sign(impactX - launchX) || 1;
+        const inset = 9;
+        const startX = launchX + direction * inset;
+        const endX = impactX - direction * inset;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.95)";
+        ctx.fillStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([]);
+        ctx.font = "600 15px 'Exo 2'";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        const midX = (launchX + impactX) / 2;
+        const midY = axisY - 3;
+        // Keep the range marker continuous; place its label one text-height below.
+        drawDimensionArrow(startX, midY, endX, midY);
+        ctx.fillText(`R = ${Math.abs(r.range).toFixed(2)} m`, midX, axisY + 28);
+        ctx.restore();
+      }
+
+      const vxNow = r.vx;
+      const vyNow = r.vy - params.gravity * Math.min(elapsed, r.flight);
+      const currentSpeed = Math.hypot(vxNow, vyNow);
+      const directionAngle = Math.atan2(vyNow, vxNow);
+      const directionDegrees = Math.atan2(vyNow, vxNow) * 180 / Math.PI;
+
+      // Instantaneous velocity vector follows the projectile and rotates
+      // with its direction of travel.
+      const velocityArrowLength = Math.max(32, Math.min(250, currentSpeed * 2.9));
+
+      // Arrow color encodes the selected initial speed and stays consistent
+      // throughout the flight: green at low speed, orange midrange, red high.
+      const speedFraction = Math.max(0, Math.min(1, (params.speed - 5) / (100 - 5)));
+      const colorStops = [
+        { t: 0, color: [85, 255, 136] },
+        { t: 0.5, color: [255, 159, 67] },
+        { t: 1, color: [255, 69, 58] }
+      ];
+      const lowerStop = speedFraction <= 0.5 ? colorStops[0] : colorStops[1];
+      const upperStop = speedFraction <= 0.5 ? colorStops[1] : colorStops[2];
+      const colorMix = (speedFraction - lowerStop.t) / (upperStop.t - lowerStop.t);
+      const velocityColor = "#" + lowerStop.color.map((value, index) =>
+        Math.round(value + (upperStop.color[index] - value) * colorMix).toString(16).padStart(2, "0")
+      ).join("");
+
+      const velocityEndX = projectileX + Math.cos(directionAngle) * velocityArrowLength;
+      const velocityEndY = projectileY - Math.sin(directionAngle) * velocityArrowLength;
+      // Show the initial velocity arrow before launch; after launch,
+      // keep it visible only when Components is enabled.
+      if (!hasLaunched || componentsEnabled) {
+      ctx.save();
+      ctx.strokeStyle = velocityColor;
+      ctx.fillStyle = velocityColor;
+      ctx.lineWidth = 2.8;
+      ctx.shadowColor = velocityColor;
+      ctx.shadowBlur = 8;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(projectileX, projectileY);
+      ctx.lineTo(velocityEndX, velocityEndY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const velocityHeadAngle = Math.atan2(velocityEndY - projectileY, velocityEndX - projectileX);
+      const velocityHeadLength = 10;
+      ctx.beginPath();
+      ctx.moveTo(velocityEndX, velocityEndY);
+      ctx.lineTo(velocityEndX - velocityHeadLength * Math.cos(velocityHeadAngle - Math.PI / 6), velocityEndY - velocityHeadLength * Math.sin(velocityHeadAngle - Math.PI / 6));
+      ctx.lineTo(velocityEndX - velocityHeadLength * Math.cos(velocityHeadAngle + Math.PI / 6), velocityEndY - velocityHeadLength * Math.sin(velocityHeadAngle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      }
+
+      // Components controls the direction-angle arc and its live label.
+      if (document.getElementById("componentsToggle").classList.contains("active")) {
+        const arcRadius = 27;
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      // Use the shorter arc between +vx and the velocity vector.
+      ctx.arc(projectileX, projectileY, arcRadius, 0, -directionAngle, directionAngle > 0);
+      ctx.stroke();
+      ctx.font = "600 16px 'Exo 2'";
+      ctx.textAlign = "center";
+      const angleLabelRadius = 48;
+      // Let the theta label move continuously with the angle.
+      // It approaches the horizontal vx axis as theta approaches zero,
+      // then continues smoothly to the opposite side during descent.
+      const angleMid = -directionAngle / 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(`θ = ${directionDegrees.toFixed(1)}°`,
+        projectileX + Math.cos(angleMid) * angleLabelRadius + 24,
+          projectileY + Math.sin(angleMid) * angleLabelRadius);
+      }
+
+      // Draw only the portion of the trajectory the projectile has already travelled.
+      ctx.save();
+      ctx.strokeStyle = "#00ff88";
+      ctx.lineWidth = 3;
+      ctx.shadowColor = "#00ff88";
+      ctx.shadowBlur = 9;
+      ctx.beginPath();
+      const samples = Math.max(1, Math.ceil(180 * Math.min(elapsed, r.flight) / r.flight));
+      for (let i = 0; i <= samples; i++) {
+        const t = Math.min(elapsed, r.flight) * i / samples;
+        const p = positionAt(t);
+        if (i === 0) ctx.moveTo(mapX(p.x), mapY(Math.max(0, p.y)));
+        else ctx.lineTo(mapX(p.x), mapY(Math.max(0, p.y)));
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 13;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(mapX(p.x), mapY(Math.max(0, p.y)), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // In Math Mode, show the projectile's instantaneous velocity components.
+      // Arrow lengths scale with component magnitude; vertical direction
+      // automatically reverses when the projectile begins descending.
+      if (document.getElementById("componentsToggle").classList.contains("active")) {
+        const vx = vxNow;
+        const vy = vyNow;
+        const componentScale = 2.9;
+
+        function drawComponentArrow(dx, dy, label, color, align = "left") {
+          const magnitude = Math.hypot(dx, dy);
+          if (magnitude < 0.01) return;
+          const length = Math.max(32, Math.min(250, magnitude * componentScale));
+          const ux = dx / magnitude;
+          const uy = dy / magnitude;
+          const endX = projectileX + ux * length;
+          const endY = projectileY + uy * length;
+          const head = 9;
+
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 2.6;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 7;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(projectileX, projectileY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+
+          const angle = Math.atan2(uy, ux);
+          ctx.beginPath();
+          ctx.moveTo(endX, endY);
+          ctx.lineTo(endX - head * Math.cos(angle - Math.PI / 6), endY - head * Math.sin(angle - Math.PI / 6));
+          ctx.lineTo(endX - head * Math.cos(angle + Math.PI / 6), endY - head * Math.sin(angle + Math.PI / 6));
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.font = "600 17px 'Exo 2'";
+          ctx.textAlign = align;
+          let labelX;
+          let labelY;
+          if (label.startsWith("vₓ")) {
+            // Keep the horizontal label clear of the arrow. Move it above
+            // the arrow when the trajectory angle becomes negative.
+            ctx.textAlign = "center";
+            labelX = (projectileX + endX) / 2;
+            labelY = projectileY + (directionDegrees < 0 ? -13 : 30);
+          } else {
+            // Vertical component label sits to the left of the arrow.
+            ctx.textAlign = "right";
+            labelX = projectileX - 12;
+            labelY = (projectileY + endY) / 2 + 5;
+          }
+          ctx.fillText(label, labelX, labelY);
+          ctx.restore();
+        }
+
+        drawComponentArrow(vx, 0, `vₓ = ${vx.toFixed(2)} m/s`, "#55c8ff", "left");
+        drawComponentArrow(0, -vy, `vᵧ = ${vy.toFixed(2)} m/s`, "#ffcf5a", vy < 0 ? "left" : "left");
+      }
+
+      ctx.fillStyle = "#88ffaa";
+      ctx.font = "13px 'Exo 2'";
+      ctx.textAlign = "left";
+      ctx.fillText("X (m)", left + width - 30, top + height + 43);
+      ctx.save();
+      ctx.translate(18, top + height / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillText("Y (m)", 0, 0);
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(136,255,170,0.65)";
+      ctx.font = "12px 'Exo 2'";
+      ctx.textAlign = "left";
+      ctx.fillText("Launch: (" + params.x0 + ", " + params.y0 + ") m", left + 8, top + 18);
+    }
+
+    function drawTank(x, groundY, scale, angle) {
+      ctx.save();
+      ctx.translate(x, groundY);
+
+      // Track assembly
+      ctx.fillStyle = "#243c31";
+      ctx.strokeStyle = "#00a85a";
+      ctx.lineWidth = 2;
+      roundedRect(-49 * scale, -31 * scale, 105 * scale, 29 * scale, 12 * scale);
+      ctx.fill(); ctx.stroke();
+
+      // Road wheels
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = "#101b15";
+        ctx.arc((-34 + i * 20) * scale, -16 * scale, 8 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#4c8d68";
+        ctx.stroke();
+      }
+
+      // Hull
+      ctx.fillStyle = "#315b40";
+      ctx.strokeStyle = "#7bba8e";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-43 * scale, -32 * scale);
+      ctx.lineTo(43 * scale, -32 * scale);
+      ctx.lineTo(35 * scale, -54 * scale);
+      ctx.lineTo(-31 * scale, -54 * scale);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Turret
+      ctx.fillStyle = "#47784f";
+      ctx.beginPath();
+      ctx.ellipse(0, -53 * scale, 25 * scale, 13 * scale, 0, Math.PI, 0);
+      ctx.lineTo(25 * scale, -52 * scale);
+      ctx.quadraticCurveTo(0, -32 * scale, -25 * scale, -52 * scale);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Barrel, pivoting with launch angle
+      ctx.save();
+      ctx.translate(5 * scale, -56 * scale);
+      ctx.rotate(-angle);
+      ctx.fillStyle = "#668b68";
+      ctx.strokeStyle = "#a1d2a7";
+      ctx.lineWidth = 1.5;
+      roundedRect(0, -5 * scale, 64 * scale, 10 * scale, 2 * scale);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#18251c";
+      ctx.fillRect(56 * scale, -5 * scale, 9 * scale, 10 * scale);
+      ctx.restore();
+
+      // Turret hatch
+      ctx.strokeStyle = "#a1d2a7";
+      ctx.beginPath();
+      ctx.arc(-7 * scale, -63 * scale, 7 * scale, Math.PI, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawScaffolding(x, platformY, groundY, scale) {
+      const topY = platformY - 2 * scale;
+      const height = groundY - topY;
+      if (height < 8) return;
+
+      ctx.save();
+      ctx.lineWidth = Math.max(2, 2.2 * scale);
+      ctx.strokeStyle = "#8ca99a";
+      ctx.fillStyle = "#263d31";
+
+      // Elevated deck directly beneath the tank tracks.
+      ctx.fillRect(x - 57 * scale, topY - 5 * scale, 114 * scale, 6 * scale);
+      ctx.strokeRect(x - 57 * scale, topY - 5 * scale, 114 * scale, 6 * scale);
+
+      // Four support legs and cross-bracing.
+      for (const dx of [-47, 47]) {
+        ctx.beginPath();
+        ctx.moveTo(x + dx * scale, topY);
+        ctx.lineTo(x + dx * scale, groundY);
+        ctx.stroke();
+      }
+
+      ctx.lineWidth = Math.max(1.5, 1.8 * scale);
+      ctx.strokeStyle = "#547b63";
+      ctx.beginPath();
+      ctx.moveTo(x - 47 * scale, topY + 5 * scale);
+      ctx.lineTo(x + 47 * scale, groundY - 5 * scale);
+      ctx.moveTo(x + 47 * scale, topY + 5 * scale);
+      ctx.lineTo(x - 47 * scale, groundY - 5 * scale);
+      ctx.stroke();
+
+      // Broad footings on the ground.
+      ctx.fillStyle = "#405b49";
+      for (const dx of [-47, 47]) {
+        ctx.fillRect(x + (dx - 8) * scale, groundY - 3 * scale, 16 * scale, 5 * scale);
+      }
+      ctx.restore();
+    }
+
+    function drawRealistic() {
+      const r = getResults();
+      const left = 40, right = 965, top = 42, ground = 420;
+      const plotAspect = (right - left) / (ground - top);
+      // Use the same complete-trajectory framing rule as Coordinate View.
+      // Apply the shared zoom factor to both axes so switching views keeps
+      // the launch and landing positions in the same relative locations.
+      const requiredYMax = Math.max(r.maxHeight * 1.18, 12);
+      const fittedXSpan = Math.max(110, r.range + 30, requiredYMax * plotAspect);
+      // Give Field View a touch more breathing room to match Coordinate View.
+      const targetXSpan = fittedXSpan / (zoom / 1.06);
+      const targetYMax = targetXSpan / plotAspect;
+
+      // Apply pan/zoom to the world-coordinate window, not to a bitmap.
+      // This lets the scene be redrawn at any viewport scale instead of
+      // enlarging a fixed-size offscreen image and exposing empty space.
+      // Align the launch point's screen position with Coordinate View.
+      // Coordinate View now places x0 at 14% of its plot width; account for
+      // the different left margin and plot width in Field View.
+      const launchScreenFraction = (65 + 0.14 * 880 - left) / (right - left);
+      const baseXMin = params.x0 - targetXSpan * launchScreenFraction;
+      // Mouse-wheel zoom changes only the horizontal world span.
+      // The ground line and vertical coordinate mapping remain fixed.
+      const viewXSpan = targetXSpan;
+      const panWorldX = cameraOffsetX / (right - left) * viewXSpan;
+      const xMin = baseXMin - panWorldX;
+      const xMax = xMin + viewXSpan;
+      const yMax = targetYMax;
+      const mapX = x => left + (x - xMin) / viewXSpan * (right - left);
+      const mapY = y => ground - y / yMax * (ground - top);
+      fieldCameraScale = 1;
+      fieldCameraAnchorX = mapX(params.x0);
+      fieldCameraAnchorY = mapY(params.y0);
+      const scale = 0.85 * zoom;
+
+      // Background sky
+      const sky = ctx.createLinearGradient(0, 0, 0, 500);
+      sky.addColorStop(0, "#06130d");
+      sky.addColorStop(1, "#0a2115");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 1000, 500);
+
+      // Subtle stars / atmospheric points
+      ctx.fillStyle = "rgba(136,255,170,0.28)";
+      for (let i = 0; i < 65; i++) {
+        const sx = (i * 173 + 31) % 1000;
+        const sy = (i * 79 + 19) % 300;
+        ctx.fillRect(sx, sy, 1.5, 1.5);
+      }
+
+      // Distant hills
+      ctx.fillStyle = "#10291b";
+      ctx.beginPath();
+      ctx.moveTo(0, ground);
+      for (let x = 0; x <= 1000; x += 20) {
+        const y = 365 + Math.sin(x * 0.009) * 18 + Math.sin(x * 0.021) * 8;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(1000, ground);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ground
+      ctx.fillStyle = "#172b1d";
+      ctx.fillRect(0, ground, 1000, 80);
+      ctx.strokeStyle = "#4e9a62";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, ground); ctx.lineTo(1000, ground); ctx.stroke();
+
+      // Ground texture uses the same world-to-screen scale horizontally
+      // and vertically, so its pattern changes uniformly with zoom.
+      ctx.strokeStyle = "rgba(92,160,105,0.28)";
+      ctx.lineWidth = 1;
+      const worldToPixel = (right - left) / (xMax - xMin);
+      const groundStep = 1;
+      const markSize = 4 * worldToPixel;
+      const firstGroundMark = Math.ceil(xMin / groundStep) * groundStep;
+      for (let worldX = firstGroundMark; worldX <= xMax; worldX += groundStep) {
+        const x = mapX(worldX);
+        ctx.beginPath();
+        ctx.moveTo(x, ground + 10 * worldToPixel);
+        ctx.lineTo(x - markSize, ground + 17 * worldToPixel);
+        ctx.moveTo(x + markSize, ground + 25 * worldToPixel);
+        ctx.lineTo(x + 2 * markSize, ground + 30 * worldToPixel);
+        ctx.stroke();
+      }
+
+      // Terrain reference marks
+      ctx.fillStyle = "rgba(136,255,170,0.5)";
+      ctx.font = "11px 'Exo 2'";
+      ctx.textAlign = "left";
+      ctx.fillText("FIELD ELEVATION / 0 m", 16, 485);
+
+      // Draw the travelled path progressively as the projectile moves.
+      ctx.save();
+      ctx.strokeStyle = "rgba(77,166,255,0.8)";
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = "#00ff88";
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      const pathSamples = Math.max(1, Math.ceil(150 * Math.min(elapsed, r.flight) / r.flight));
+      for (let i = 0; i <= pathSamples; i++) {
+        const p = positionAt(Math.min(elapsed, r.flight) * i / pathSamples);
+        const px = mapX(p.x);
+        const py = mapY(Math.max(0, p.y));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Position the tank so the barrel muzzle coincides with the
+      // projectile's initial coordinate (x0, y0).
+      const barrelPivotX = 5 * scale;
+      const barrelPivotY = 56 * scale;
+      const barrelLength = 64 * scale;
+      const tankX = mapX(params.x0) - barrelPivotX - barrelLength * Math.cos(r.a);
+      const tankGround = mapY(params.y0) + barrelPivotY + barrelLength * Math.sin(r.a);
+      drawScaffolding(tankX, tankGround, ground, scale);
+      drawTank(tankX, tankGround, scale, r.a);
+
+      // Projectile
+      const p = positionAt(Math.min(elapsed, r.flight));
+      const px = mapX(p.x);
+      const py = mapY(Math.max(0, p.y));
+      ctx.save();
+      ctx.shadowColor = "#d9ffe6";
+      ctx.shadowBlur = 15;
+      ctx.fillStyle = "#f2fff5";
+      ctx.beginPath();
+      ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Impact flash and dust ring
+      if (landed) {
+        const ix = mapX(params.x0 + r.range);
+        const age = performance.now() - impactTime;
+        const radius = 12 + Math.min(age / 12, 34);
+        ctx.strokeStyle = "rgba(180,255,190," + Math.max(0, 1 - age / 850) + ")";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(ix, ground - 2, radius, radius * 0.35, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(175,205,150," + Math.max(0, 0.22 - age / 4500) + ")";
+        ctx.beginPath();
+        ctx.arc(ix, ground - 7, radius * 0.7, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Impact marker appears only after the projectile has landed.
+      if (landed) {
+        ctx.strokeStyle = "rgba(136,255,170,0.55)";
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        ctx.moveTo(mapX(params.x0 + r.range), ground - 4);
+        ctx.lineTo(mapX(params.x0 + r.range), ground - 58);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#baffca";
+        ctx.font = "12px 'Exo 2'";
+        ctx.textAlign = "center";
+        ctx.fillText("IMPACT", mapX(params.x0 + r.range), ground - 65);
+      }
+
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, layerCanvas.width, layerCanvas.height);
+      fieldCameraScale = 1;
+      if (view === "plain") drawPlain();
+      else drawRealistic();
+
+      // Composite the complete scene as one layer, so camera motion affects
+      // every visual element equally, including the tank and scaffolding.
+      displayCtx.clearRect(0, 0, canvas.width, canvas.height);
+      displayCtx.fillStyle = "#06130d";
+      displayCtx.fillRect(0, 0, canvas.width, canvas.height);
+      // Scene geometry has already been redrawn using the updated world
+      // window; composite it at native canvas size to keep the viewport fixed.
+      displayCtx.drawImage(layerCanvas, 0, 0);
+    }
+
+    function animate(now) {
+      if (running) {
+        if (!lastFrame) lastFrame = now;
+        const delta = Math.min((now - lastFrame) / 1000, 0.05);
+        elapsed += delta * params.rate;
+        lastFrame = now;
+
+        const r = getResults();
+        if (elapsed >= r.flight) {
+          elapsed = r.flight;
+          running = false;
+          landed = true;
+          impactTime = now;
+          updateRunButton();
+        }
+        updateReadouts();
+        draw();
+      } else {
+        lastFrame = 0;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    updateParameters();
+
+    // Draw once on load, then redraw when the web fonts are ready so canvas
+    // labels use the same typography as the rest of the simulation.
+    draw();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => draw());
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
