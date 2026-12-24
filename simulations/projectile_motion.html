@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1000">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projectile Motion</title>
   <link rel="icon" type="image/png" href="../images/whitebearC.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,10 +12,10 @@
 
   <style>
     :root {
-      --theme: #00ff88;
-      --theme-soft: #88ffaa;
-      --theme-dark: #008855;
-      --panel: #080d0b;
+      --theme: #4da6ff;
+      --theme-soft: #8bc8ff;
+      --theme-dark: #1763a5;
+      --panel: #080d14;
     }
 
     * {
@@ -43,12 +43,12 @@
       padding: 0 15px;
       color: white;
       font-size: 52px;
-      text-shadow: 0 0 8px rgba(0, 255, 136, 0.35);
+      text-shadow: 0 0 8px rgba(77, 166, 255, 0.35);
     }
 
     .subtitle {
       margin: 0 15px 20px;
-      color: #8ba99a;
+      color: #8b9db8;
       font: 14px 'Exo 2', sans-serif;
       letter-spacing: 1px;
     }
@@ -62,7 +62,7 @@
 
     button {
       color: var(--theme);
-      background: #030705;
+      background: #050912;
       border: 1px solid var(--theme);
       border-radius: 7px;
       padding: 10px 17px;
@@ -74,8 +74,8 @@
 
     button:hover {
       color: white;
-      background: rgba(0, 255, 136, 0.09);
-      box-shadow: 0 0 12px rgba(0, 255, 136, 0.45), 0 3px 0 var(--theme-dark);
+      background: rgba(77, 166, 255, 0.09);
+      box-shadow: 0 0 12px rgba(77, 166, 255, 0.45), 0 3px 0 var(--theme-dark);
       transform: translateY(-1px);
     }
 
@@ -86,7 +86,7 @@
     }
 
     .info-button:hover {
-      background: #030705;
+      background: #050912;
       transform: translateY(0);
       box-shadow: 0 4px 0 var(--theme-dark), 0 0 10px var(--theme-glow), 0 0 18px var(--theme-glow);
     }
@@ -99,7 +99,7 @@
     button.active {
       color: black;
       background: var(--theme);
-      box-shadow: 0 0 13px rgba(0, 255, 136, 0.45);
+      box-shadow: 0 0 13px rgba(77, 166, 255, 0.45);
     }
 
     .scene-wrap {
@@ -114,17 +114,31 @@
       display: block;
       width: 100%;
       aspect-ratio: 2 / 1;
-      background: #020604;
+      background: #030711;
       border: 1px solid var(--theme);
       border-radius: 10px;
-      box-shadow: 0 0 7px rgba(0, 255, 136, 0.45);
+      box-shadow: 0 0 7px rgba(77, 166, 255, 0.45);
     }
 
     .scene-tools {
       position: absolute;
       top: 10px;
-      right: 14px;
+      left: 50%;
       z-index: 3;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: max-content;
+      transform: translateX(-50%);
+    }
+
+    .model-controls {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      z-index: 4;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -147,25 +161,25 @@
       color: var(--theme-soft);
       font: 11px 'Orbitron', sans-serif;
       letter-spacing: 1px;
-      box-shadow: 0 0 9px rgba(0, 255, 136, 0.22);
+      box-shadow: 0 0 9px rgba(77, 166, 255, 0.22);
     }
     .model-mode-toggle {
       white-space: nowrap;
-      box-shadow: 0 4px 0 var(--theme-dark), 0 0 9px rgba(0, 255, 136, 0.22);
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 9px rgba(77, 166, 255, 0.22);
       transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
     .model-mode-toggle:hover {
       transform: none;
-      box-shadow: 0 4px 0 var(--theme-dark), 0 0 13px rgba(0, 255, 136, 0.5);
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 13px rgba(77, 166, 255, 0.5);
     }
     .model-mode-toggle:active {
       transform: translateY(3px);
       box-shadow: 0 1px 0 var(--theme-dark);
     }
     .model-mode-toggle.active {
-      color: #06130b;
+      color: #071426;
       background: var(--theme);
-      box-shadow: 0 4px 0 var(--theme-dark), 0 0 13px rgba(0, 255, 136, 0.5);
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 13px rgba(77, 166, 255, 0.5);
     }
     .wind-indicator {
       position: relative;
@@ -179,10 +193,10 @@
       min-width: 104px;
       padding: 7px 9px 6px;
       transform: none;
-      border: 1px solid rgba(0, 255, 136, 0.65);
+      border: 1px solid rgba(77, 166, 255, 0.65);
       border-radius: 8px;
       background: rgba(0, 8, 4, 0.88);
-      box-shadow: 0 0 9px rgba(0, 255, 136, 0.2);
+      box-shadow: 0 0 9px rgba(77, 166, 255, 0.2);
       pointer-events: none;
     }
     .wind-indicator.visible { display: flex; }
@@ -190,14 +204,14 @@
       position: relative;
       width: 66px;
       height: 66px;
-      border: 1px solid rgba(136, 255, 170, 0.65);
+      border: 1px solid rgba(139, 200, 255, 0.65);
       border-radius: 50%;
       color: var(--theme-soft);
       background:
-        linear-gradient(90deg, transparent 49.5%, rgba(136,255,170,0.18) 50%, transparent 50.5%),
-        linear-gradient(0deg, transparent 49.5%, rgba(136,255,170,0.18) 50%, transparent 50.5%),
-        rgba(0, 20, 10, 0.65);
-      box-shadow: inset 0 0 8px rgba(0, 255, 136, 0.12);
+        linear-gradient(90deg, transparent 49.5%, rgba(139,200,255,0.18) 50%, transparent 50.5%),
+        linear-gradient(0deg, transparent 49.5%, rgba(139,200,255,0.18) 50%, transparent 50.5%),
+        rgba(0, 12, 28, 0.65);
+      box-shadow: inset 0 0 8px rgba(77, 166, 255, 0.12);
     }
     .wind-compass span:not(.wind-arrow) {
       position: absolute;
@@ -214,7 +228,7 @@
       top: 50%;
       color: #ffffff;
       font: 34px/1 'Exo 2', sans-serif;
-      text-shadow: 0 0 7px rgba(0, 255, 136, 0.85);
+      text-shadow: 0 0 7px rgba(77, 166, 255, 0.85);
       transform: translate(-50%, -50%) rotate(0deg);
       transform-origin: center;
       transition: transform 0.2s ease, opacity 0.2s ease;
@@ -243,7 +257,7 @@
       gap: 10px;
       padding: 7px 10px;
       background: rgba(0, 8, 4, 0.82);
-      border: 1px solid rgba(0, 255, 136, 0.55);
+      border: 1px solid rgba(77, 166, 255, 0.55);
       border-radius: 6px;
       color: var(--theme-soft);
       font: 11px 'Orbitron', sans-serif;
@@ -279,11 +293,11 @@
       width: min(390px, calc(100% - 28px));
       padding: 12px 15px;
       text-align: left;
-      color: #eafff2;
+      color: #edf5ff;
       background: rgba(0, 8, 4, 0.91);
-      border: 1px solid rgba(0, 255, 136, 0.75);
+      border: 1px solid rgba(77, 166, 255, 0.75);
       border-radius: 7px;
-      box-shadow: 0 0 12px rgba(0, 255, 136, 0.2);
+      box-shadow: 0 0 12px rgba(77, 166, 255, 0.2);
       font-family: 'Exo 2', sans-serif;
       pointer-events: none;
     }
@@ -305,7 +319,7 @@
       position: absolute;
       top: 13px;
       left: 16px;
-      color: rgba(136, 255, 170, 0.72);
+      color: rgba(139, 200, 255, 0.72);
       font: 11px 'Orbitron', sans-serif;
       letter-spacing: 1.5px;
       pointer-events: none;
@@ -330,7 +344,7 @@
       justify-content: space-between;
       margin: 0 0 14px;
       padding: 0 2px 10px;
-      border-bottom: 1px solid rgba(0,255,136,0.2);
+      border-bottom: 1px solid rgba(77,166,255,0.2);
       color: white;
       font: 600 13px 'Exo 2', sans-serif;
     }
@@ -358,22 +372,22 @@
       padding: 18px 20px 20px;
       border: 1px solid var(--theme);
       border-radius: 10px;
-      box-shadow: 0 0 6px rgba(0, 255, 136, 0.35);
-      background: rgba(0, 255, 136, 0.018);
+      box-shadow: 0 0 6px rgba(77, 166, 255, 0.35);
+      background: rgba(77, 166, 255, 0.018);
     }
 
     .panel-title {
       margin: 0;
       padding-bottom: 0;
       border-bottom: none;
-      color: #caffdf;
+      color: #c9e4ff;
       font: 500 clamp(23px, 2.7vw, 29px) 'Orbitron', sans-serif;
       letter-spacing: -0.6px;
       text-align: center;
       text-shadow:
-        0 0 4px rgba(0, 255, 136, 0.85),
-        0 0 10px rgba(0, 255, 136, 0.55),
-        0 0 20px rgba(0, 255, 136, 0.28);
+        0 0 4px rgba(77, 166, 255, 0.85),
+        0 0 10px rgba(77, 166, 255, 0.55),
+        0 0 20px rgba(77, 166, 255, 0.28);
     }
 
 
@@ -418,7 +432,7 @@
       border-radius: 7px;
       color: var(--theme-soft);
       font: 600 15px 'Exo 2', sans-serif;
-      box-shadow: 0 4px 0 var(--theme-dark), 0 0 7px rgba(0, 255, 136, 0.22);
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 7px rgba(77, 166, 255, 0.22);
       transform: translateY(0);
       transition: box-shadow 0.15s ease, filter 0.15s ease;
     }
@@ -429,13 +443,13 @@
     }
 
     .info-button:hover {
-      background: #030705 !important;
+      background: #050912 !important;
       border-color: var(--theme) !important;
       transform: translateY(0) !important;
       box-shadow:
         0 4px 0 var(--theme-dark),
-        0 0 7px 1px rgba(0, 255, 136, 0.75),
-        0 0 18px rgba(0, 255, 136, 0.55) !important;
+        0 0 7px 1px rgba(77, 166, 255, 0.75),
+        0 0 18px rgba(77, 166, 255, 0.55) !important;
       filter: none;
     }
 
@@ -483,9 +497,9 @@
       border-radius: 8px;
       background: #050505;
       box-shadow:
-        0 0 7px rgba(0, 255, 136, 0.55),
-        0 0 16px rgba(0, 255, 136, 0.28),
-        0 0 28px rgba(0, 255, 136, 0.12);
+        0 0 7px rgba(77, 166, 255, 0.55),
+        0 0 16px rgba(77, 166, 255, 0.28),
+        0 0 28px rgba(77, 166, 255, 0.12);
       color: white;
       text-align: left;
       font: 20px/1.7 'Exo 2', sans-serif;
@@ -496,18 +510,18 @@
 
     .info-dialog h3 {
       margin: 0 42px 10px 0;
-      color: #caffdf;
+      color: #c9e4ff;
       font: 600 30px 'Orbitron', sans-serif;
       letter-spacing: 0.1px;
       text-shadow:
-        0 0 2px rgba(0, 255, 136, 0.85),
-        0 0 5px rgba(0, 255, 136, 0.55),
-        0 0 10px rgba(0, 255, 136, 0.28);
+        0 0 2px rgba(77, 166, 255, 0.85),
+        0 0 5px rgba(77, 166, 255, 0.55),
+        0 0 10px rgba(77, 166, 255, 0.28);
     }
 
     .info-dialog h4 {
       margin: 24px 0 10px;
-      color: #8cffbd;
+      color: #8bc8ff;
       padding-top: 10px;
       padding-bottom: 20px;
       text-align: center;
@@ -572,10 +586,10 @@
     }
 
     .parameter-value {
-      color: #caffdf;
+      color: #c9e4ff;
       font: 24px 'Orbitron', sans-serif;
       text-align: center;
-      text-shadow: 0 0 5px rgba(0, 255, 136, 0.7), 0 0 12px rgba(0, 255, 136, 0.3);
+      text-shadow: 0 0 5px rgba(77, 166, 255, 0.7), 0 0 12px rgba(77, 166, 255, 0.3);
       white-space: nowrap;
     }
 
@@ -636,12 +650,12 @@
     }
 
     .response-row .value {
-      color: #caffdf;
+      color: #c9e4ff;
       font: 24px 'Orbitron', sans-serif;
       text-align: right;
       text-shadow:
-        0 0 5px rgba(0, 255, 136, 0.7),
-        0 0 12px rgba(0, 255, 136, 0.3);
+        0 0 5px rgba(77, 166, 255, 0.7),
+        0 0 12px rgba(77, 166, 255, 0.3);
       white-space: nowrap;
       transition: color 180ms ease, text-shadow 180ms ease;
     }
@@ -678,7 +692,7 @@
       max-width: 850px;
       margin: 22px auto 0;
       padding: 0 20px;
-      color: #789184;
+      color: #788ba8;
       font: 13px/1.6 'Exo 2', sans-serif;
     }
 
@@ -756,15 +770,17 @@
     <div class="scene-tools">
       <button type="button" class="math-toggle" id="componentsToggle" onclick="toggleComponents()">COMPONENTS: OFF</button>
       <button type="button" class="math-toggle" id="forcesToggle" onclick="toggleForces()">FORCES: OFF</button>
+    </div>
+    <div class="model-controls">
       <button type="button" class="model-mode-toggle" id="modelModeToggle" onclick="toggleAirResistance()">IDEAL</button>
       <div class="wind-indicator" id="windIndicator" aria-live="polite" aria-label="Wind direction indicator">
-      <div class="wind-compass">
-        <span class="compass-y">+y</span>
-        <span class="compass-x">+x</span>
-        <span class="compass-minus-y">−y</span>
-        <span class="compass-minus-x">−x</span>
-        <span class="wind-arrow" id="windArrow">↑</span>
-      </div>
+        <div class="wind-compass">
+          <span class="compass-y">+y</span>
+          <span class="compass-x">+x</span>
+          <span class="compass-minus-y">−y</span>
+          <span class="compass-minus-x">−x</span>
+          <span class="wind-arrow" id="windArrow">↑</span>
+        </div>
         <div class="wind-indicator-reading" id="windIndicatorReading">CALM · 0.0 m/s</div>
       </div>
     </div>
@@ -1343,7 +1359,7 @@
       ctx.save();
       ctx.strokeStyle = "rgba(77,166,255,0.13)";
       ctx.lineWidth = 1;
-      ctx.fillStyle = "rgba(136,255,170,0.65)";
+      ctx.fillStyle = "rgba(139,200,255,0.65)";
       ctx.font = "12px 'Exo 2'";
       const xSpan = xMax - xMin;
       const xStep = niceStep(xSpan / 8);
@@ -1363,7 +1379,7 @@
         ctx.fillText(y.toFixed(yStep < 1 ? 1 : 0), left - 10, py + 4);
       }
 
-      ctx.strokeStyle = "rgba(136,255,170,0.75)";
+      ctx.strokeStyle = "rgba(139,200,255,0.75)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(left, top); ctx.lineTo(left, top + height); ctx.lineTo(left + width, top + height);
@@ -1401,7 +1417,7 @@
       // Mark the world origin with a fixed vertical reference line when visible.
       if (xMin <= 0 && xMax >= 0) {
         ctx.save();
-        ctx.strokeStyle = "rgba(136,255,170,0.28)";
+        ctx.strokeStyle = "rgba(139,200,255,0.28)";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -1494,12 +1510,12 @@
         ctx.strokeStyle = "rgba(255,255,255,0.95)";
         ctx.fillStyle = "#ffffff";
         ctx.lineWidth = 2;
-        ctx.setLineDash([]);
+        ctx.setLineDash([6, 5]);
         ctx.font = "600 15px 'Exo 2'";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         const midY = (topY + bottomY) / 2;
-        // Keep the height marker as one continuous line, with its label to the right.
+        // Draw the height marker as a dashed line, with its label to the right.
         ctx.strokeStyle = "#999999";
         ctx.fillStyle = "#999999";
         drawDimensionArrow(x, bottomY - inset, x, topY + inset);
@@ -1520,13 +1536,13 @@
         ctx.strokeStyle = "rgba(255,255,255,0.95)";
         ctx.fillStyle = "#ffffff";
         ctx.lineWidth = 2;
-        ctx.setLineDash([]);
+        ctx.setLineDash([6, 5]);
         ctx.font = "600 15px 'Exo 2'";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         const midX = (launchX + impactX) / 2;
         const midY = axisY - 3;
-        // Keep the range marker continuous; place its label one text-height below.
+        // Draw the range marker as a dashed line; place its label below.
         ctx.strokeStyle = "#999999";
         ctx.fillStyle = "#999999";
         drawDimensionArrow(startX, midY, endX, midY);
@@ -1611,9 +1627,9 @@
 
       // Draw only the portion of the trajectory the projectile has already travelled.
       ctx.save();
-      ctx.strokeStyle = "#00ff88";
+      ctx.strokeStyle = "#4da6ff";
       ctx.lineWidth = 3;
-      ctx.shadowColor = "#00ff88";
+      ctx.shadowColor = "#4da6ff";
       ctx.shadowBlur = 9;
       ctx.beginPath();
       const samples = Math.max(1, Math.ceil(180 * Math.min(elapsed, r.flight) / r.flight));
@@ -1781,10 +1797,9 @@
           );
         }
 
-
       }
 
-      ctx.fillStyle = "#88ffaa";
+      ctx.fillStyle = "#8bc8ff";
       ctx.font = "13px 'Exo 2'";
       ctx.textAlign = "left";
       ctx.fillText("X (m)", left + width - 30, top + height + 43);
@@ -1795,7 +1810,7 @@
       ctx.fillText("Y (m)", 0, 0);
       ctx.restore();
 
-      ctx.fillStyle = "rgba(136,255,170,0.65)";
+      ctx.fillStyle = "rgba(139,200,255,0.65)";
       ctx.font = "12px 'Exo 2'";
       ctx.textAlign = "left";
       ctx.fillText("Launch: (" + params.x0 + ", " + params.y0 + ") m", left + 8, top + 18);
@@ -1806,8 +1821,8 @@
       ctx.translate(x, groundY);
 
       // Track assembly
-      ctx.fillStyle = "#243c31";
-      ctx.strokeStyle = "#00a85a";
+      ctx.fillStyle = "#263b58";
+      ctx.strokeStyle = "#2879c7";
       ctx.lineWidth = 2;
       roundedRect(-49 * scale, -31 * scale, 105 * scale, 29 * scale, 12 * scale);
       ctx.fill(); ctx.stroke();
@@ -1815,16 +1830,16 @@
       // Road wheels
       for (let i = 0; i < 5; i++) {
         ctx.beginPath();
-        ctx.fillStyle = "#101b15";
+        ctx.fillStyle = "#101b2b";
         ctx.arc((-34 + i * 20) * scale, -16 * scale, 8 * scale, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#4c8d68";
+        ctx.strokeStyle = "#4c78a8";
         ctx.stroke();
       }
 
       // Hull
-      ctx.fillStyle = "#315b40";
-      ctx.strokeStyle = "#7bba8e";
+      ctx.fillStyle = "#29496f";
+      ctx.strokeStyle = "#7ba9d8";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(-43 * scale, -32 * scale);
@@ -1835,7 +1850,7 @@
       ctx.fill(); ctx.stroke();
 
       // Turret
-      ctx.fillStyle = "#47784f";
+      ctx.fillStyle = "#3c6592";
       ctx.beginPath();
       ctx.ellipse(0, -53 * scale, 25 * scale, 13 * scale, 0, Math.PI, 0);
       ctx.lineTo(25 * scale, -52 * scale);
@@ -1847,17 +1862,17 @@
       ctx.save();
       ctx.translate(5 * scale, -56 * scale);
       ctx.rotate(-angle);
-      ctx.fillStyle = "#668b68";
-      ctx.strokeStyle = "#a1d2a7";
+      ctx.fillStyle = "#668bb8";
+      ctx.strokeStyle = "#a1c8ef";
       ctx.lineWidth = 1.5;
       roundedRect(0, -5 * scale, 64 * scale, 10 * scale, 2 * scale);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#18251c";
+      ctx.fillStyle = "#18283d";
       ctx.fillRect(56 * scale, -5 * scale, 9 * scale, 10 * scale);
       ctx.restore();
 
       // Turret hatch
-      ctx.strokeStyle = "#a1d2a7";
+      ctx.strokeStyle = "#a1c8ef";
       ctx.beginPath();
       ctx.arc(-7 * scale, -63 * scale, 7 * scale, Math.PI, Math.PI * 2);
       ctx.stroke();
@@ -1872,8 +1887,8 @@
 
       ctx.save();
       ctx.lineWidth = Math.max(2, 2.2 * scale);
-      ctx.strokeStyle = "#8ca99a";
-      ctx.fillStyle = "#263d31";
+      ctx.strokeStyle = "#8ca4c4";
+      ctx.fillStyle = "#263e5c";
 
       // Elevated deck directly beneath the tank tracks.
       ctx.fillRect(x - 57 * scale, topY - 5 * scale, 114 * scale, 6 * scale);
@@ -1888,7 +1903,7 @@
       }
 
       ctx.lineWidth = Math.max(1.5, 1.8 * scale);
-      ctx.strokeStyle = "#547b63";
+      ctx.strokeStyle = "#547da8";
       ctx.beginPath();
       ctx.moveTo(x - 47 * scale, topY + 5 * scale);
       ctx.lineTo(x + 47 * scale, groundY - 5 * scale);
@@ -1897,7 +1912,7 @@
       ctx.stroke();
 
       // Broad footings on the ground.
-      ctx.fillStyle = "#405b49";
+      ctx.fillStyle = "#405d80";
       for (const dx of [-47, 47]) {
         ctx.fillRect(x + (dx - 8) * scale, groundY - 3 * scale, 16 * scale, 5 * scale);
       }
@@ -1941,21 +1956,66 @@
 
       // Background sky
       const sky = ctx.createLinearGradient(0, 0, 0, 500);
-      sky.addColorStop(0, "#06130d");
-      sky.addColorStop(1, "#0a2115");
+      sky.addColorStop(0, "#071426");
+      sky.addColorStop(1, "#0b2542");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, 1000, 500);
 
       // Subtle stars / atmospheric points
-      ctx.fillStyle = "rgba(136,255,170,0.28)";
+      ctx.fillStyle = "rgba(139,200,255,0.28)";
       for (let i = 0; i < 65; i++) {
         const sx = (i * 173 + 31) % 1000;
         const sy = (i * 79 + 19) % 300;
         ctx.fillRect(sx, sy, 1.5, 1.5);
       }
 
+      // Animated wind arrows in Field View. Each arrow fades in, travels
+      // in the actual wind direction, then fades out before restarting.
+      const windSpeed = Math.hypot(params.windX, params.windY);
+      if (airResistanceEnabled && hasLaunched && windSpeed > 0.05) {
+        const windScreenX = params.windX / windSpeed;
+        const windScreenY = -params.windY / windSpeed;
+        const animationRate = 0.000066 * Math.min(windSpeed, 30); // 0.66x visual animation speed
+        const now = performance.now();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, 1000, ground - 8);
+        ctx.clip();
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = "round";
+
+        for (let i = 0; i < 15; i++) {
+          const baseX = 45 + (i * 197) % 910;
+          const baseY = 55 + (i * 67) % 285;
+          const progress = ((now * animationRate + i * 0.137) % 1);
+          const fade = Math.sin(Math.PI * progress);
+          const travel = progress * 95;
+          const sx = baseX + windScreenX * travel;
+          const sy = baseY + windScreenY * travel;
+          const ex = sx + windScreenX * 34;
+          const ey = sy + windScreenY * 34;
+
+          ctx.strokeStyle = `rgba(90, 170, 255, ${0.48 * fade})`;
+          ctx.fillStyle = `rgba(145, 205, 255, ${0.62 * fade})`;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+
+          const head = 6;
+          const angle = Math.atan2(windScreenY, windScreenX);
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(ex - head * Math.cos(angle - 0.55), ey - head * Math.sin(angle - 0.55));
+          ctx.lineTo(ex - head * Math.cos(angle + 0.55), ey - head * Math.sin(angle + 0.55));
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       // Distant hills
-      ctx.fillStyle = "#10291b";
+      ctx.fillStyle = "#102d4d";
       ctx.beginPath();
       ctx.moveTo(0, ground);
       for (let x = 0; x <= 1000; x += 20) {
@@ -1967,15 +2027,42 @@
       ctx.fill();
 
       // Ground
-      ctx.fillStyle = "#172b1d";
+      ctx.fillStyle = "#172f50";
       ctx.fillRect(0, ground, 1000, 80);
-      ctx.strokeStyle = "#4e9a62";
+      ctx.strokeStyle = "#4e8ed0";
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, ground); ctx.lineTo(1000, ground); ctx.stroke();
 
+      // Fixed world-origin reference: the tank remains positioned by x0
+      // relative to this line as the launch position changes.
+      const originScreenX = mapX(0);
+      ctx.save();
+      ctx.strokeStyle = "rgba(139, 200, 255, 0.82)";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([7, 6]);
+      ctx.shadowColor = "#4da6ff";
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(originScreenX, top);
+      ctx.lineTo(originScreenX, ground + 42);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#8bc8ff";
+      ctx.font = "600 12px 'Exo 2'";
+      ctx.textAlign = "center";
+      ctx.fillText("x = 0", originScreenX, top - 10);
+
+      // Label the ground reference as y = 0.
+      ctx.fillStyle = "#8bc8ff";
+      ctx.font = "600 12px 'Exo 2'";
+      ctx.textAlign = "left";
+      ctx.fillText("y = 0", 14, ground - 8);
+      ctx.restore();
+
       // Ground texture uses the same world-to-screen scale horizontally
       // and vertically, so its pattern changes uniformly with zoom.
-      ctx.strokeStyle = "rgba(92,160,105,0.28)";
+      ctx.strokeStyle = "rgba(70,145,220,0.28)";
       ctx.lineWidth = 1;
       const worldToPixel = (right - left) / (xMax - xMin);
       const groundStep = 1;
@@ -1992,7 +2079,7 @@
       }
 
       // Terrain reference marks
-      ctx.fillStyle = "rgba(136,255,170,0.5)";
+      ctx.fillStyle = "rgba(139,200,255,0.5)";
       ctx.font = "11px 'Exo 2'";
       ctx.textAlign = "left";
       ctx.fillText("FIELD ELEVATION / 0 m", 16, 485);
@@ -2001,7 +2088,7 @@
       ctx.save();
       ctx.strokeStyle = "rgba(77,166,255,0.8)";
       ctx.lineWidth = 2.5;
-      ctx.shadowColor = "#00ff88";
+      ctx.shadowColor = "#4da6ff";
       ctx.shadowBlur = 7;
       ctx.beginPath();
       const pathSamples = Math.max(1, Math.ceil(150 * Math.min(elapsed, r.flight) / r.flight));
@@ -2028,10 +2115,39 @@
       const p = positionAt(Math.min(elapsed, r.flight));
       const px = mapX(p.x);
       const py = mapY(Math.max(0, p.y));
+
+      // A subtle aerodynamic wake trails behind the projectile relative to
+      // the surrounding air. This visual cue represents airflow/drag, not blur.
+      if (airResistanceEnabled) {
+        const relX = p.vx - params.windX;
+        const relY = p.vy - params.windY;
+        const relSpeed = Math.hypot(relX, relY);
+        if (relSpeed > 0.1) {
+          const backX = -relX / relSpeed;
+          const backY = relY / relSpeed; // invert physical y for canvas coordinates
+          const wakeLength = Math.min(34, 12 + relSpeed * 0.16);
+          ctx.save();
+          const gradient = ctx.createLinearGradient(
+            px, py,
+            px + backX * wakeLength, py + backY * wakeLength
+          );
+          gradient.addColorStop(0, "rgba(120, 190, 255, 0.38)");
+          gradient.addColorStop(1, "rgba(70, 145, 230, 0)");
+          ctx.strokeStyle = gradient;
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + backX * wakeLength, py + backY * wakeLength);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       ctx.save();
-      ctx.shadowColor = "#d9ffe6";
+      ctx.shadowColor = "#d9ecff";
       ctx.shadowBlur = 15;
-      ctx.fillStyle = "#f2fff5";
+      ctx.fillStyle = "#f2f8ff";
       ctx.beginPath();
       ctx.arc(px, py, 5.5, 0, Math.PI * 2);
       ctx.fill();
@@ -2042,12 +2158,12 @@
         const ix = mapX(params.x0 + r.range);
         const age = performance.now() - impactTime;
         const radius = 12 + Math.min(age / 12, 34);
-        ctx.strokeStyle = "rgba(180,255,190," + Math.max(0, 1 - age / 850) + ")";
+        ctx.strokeStyle = "rgba(255,75,75," + Math.max(0, 1 - age / 850) + ")";
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(ix, ground - 2, radius, radius * 0.35, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = "rgba(175,205,150," + Math.max(0, 0.22 - age / 4500) + ")";
+        ctx.fillStyle = "rgba(255,75,75," + Math.max(0, 0.22 - age / 4500) + ")";
         ctx.beginPath();
         ctx.arc(ix, ground - 7, radius * 0.7, Math.PI, Math.PI * 2);
         ctx.fill();
@@ -2055,14 +2171,14 @@
 
       // Impact marker appears only after the projectile has landed.
       if (landed) {
-        ctx.strokeStyle = "rgba(136,255,170,0.55)";
+        ctx.strokeStyle = "rgba(139,200,255,0.55)";
         ctx.setLineDash([3, 5]);
         ctx.beginPath();
         ctx.moveTo(mapX(params.x0 + r.range), ground - 4);
         ctx.lineTo(mapX(params.x0 + r.range), ground - 58);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#baffca";
+        ctx.fillStyle = "#badaff";
         ctx.font = "12px 'Exo 2'";
         ctx.textAlign = "center";
         ctx.fillText("IMPACT", mapX(params.x0 + r.range), ground - 65);
@@ -2079,7 +2195,7 @@
       // Composite the complete scene as one layer, so camera motion affects
       // every visual element equally, including the tank and scaffolding.
       displayCtx.clearRect(0, 0, canvas.width, canvas.height);
-      displayCtx.fillStyle = "#06130d";
+      displayCtx.fillStyle = "#071426";
       displayCtx.fillRect(0, 0, canvas.width, canvas.height);
       // Scene geometry has already been redrawn using the updated world
       // window; composite it at native canvas size to keep the viewport fixed.
@@ -2105,6 +2221,9 @@
         draw();
       } else {
         lastFrame = 0;
+        if (view === "realistic" && airResistanceEnabled && hasLaunched && Math.hypot(params.windX, params.windY) > 0.05) {
+          draw();
+        }
       }
 
       requestAnimationFrame(animate);
