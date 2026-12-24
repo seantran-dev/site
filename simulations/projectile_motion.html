@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=1000">
   <title>Projectile Motion</title>
+  <link rel="icon" type="image/png" href="../images/whitebearC.png">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
@@ -125,9 +126,115 @@
       right: 14px;
       z-index: 3;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
+      width: 150px;
+    }
+
+    .model-mode-toggle {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+      z-index: 4;
+      width: 100%;
+      min-width: 132px;
+      padding: 8px 15px;
+      border: 1px solid var(--theme);
+      border-radius: 6px;
+      background: rgba(0, 8, 4, 0.88);
+      color: var(--theme-soft);
+      font: 11px 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+      box-shadow: 0 0 9px rgba(0, 255, 136, 0.22);
+    }
+    .model-mode-toggle {
+      white-space: nowrap;
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 9px rgba(0, 255, 136, 0.22);
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .model-mode-toggle:hover {
+      transform: none;
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 13px rgba(0, 255, 136, 0.5);
+    }
+    .model-mode-toggle:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--theme-dark);
+    }
+    .model-mode-toggle.active {
+      color: #06130b;
+      background: var(--theme);
+      box-shadow: 0 4px 0 var(--theme-dark), 0 0 13px rgba(0, 255, 136, 0.5);
+    }
+    .wind-indicator {
+      position: relative;
+      top: auto;
+      left: auto;
+      z-index: 4;
+      display: none;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
+      min-width: 104px;
+      padding: 7px 9px 6px;
+      transform: none;
+      border: 1px solid rgba(0, 255, 136, 0.65);
+      border-radius: 8px;
+      background: rgba(0, 8, 4, 0.88);
+      box-shadow: 0 0 9px rgba(0, 255, 136, 0.2);
+      pointer-events: none;
+    }
+    .wind-indicator.visible { display: flex; }
+    .wind-compass {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      border: 1px solid rgba(136, 255, 170, 0.65);
+      border-radius: 50%;
+      color: var(--theme-soft);
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgba(136,255,170,0.18) 50%, transparent 50.5%),
+        linear-gradient(0deg, transparent 49.5%, rgba(136,255,170,0.18) 50%, transparent 50.5%),
+        rgba(0, 20, 10, 0.65);
+      box-shadow: inset 0 0 8px rgba(0, 255, 136, 0.12);
+    }
+    .wind-compass span:not(.wind-arrow) {
+      position: absolute;
+      font: 8px 'Orbitron', sans-serif;
+      opacity: 0.8;
+    }
+    .compass-y { top: 3px; left: 50%; transform: translateX(-50%); }
+    .compass-x { right: 4px; top: 50%; transform: translateY(-50%); }
+    .compass-minus-y { bottom: 3px; left: 50%; transform: translateX(-50%); }
+    .compass-minus-x { left: 4px; top: 50%; transform: translateY(-50%); }
+    .wind-arrow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      color: #ffffff;
+      font: 34px/1 'Exo 2', sans-serif;
+      text-shadow: 0 0 7px rgba(0, 255, 136, 0.85);
+      transform: translate(-50%, -50%) rotate(0deg);
+      transform-origin: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .wind-indicator-reading {
+      color: var(--theme-soft);
+      font: 9px 'Orbitron', sans-serif;
+      letter-spacing: 0.35px;
+      white-space: nowrap;
+    }
+
+    .wind-symbol {
+      white-space: nowrap;
+      display: inline-block;
+      font-size: 25px;
+    }
+    .wind-symbol sub {
+      font-size: 0.62em;
+      vertical-align: -0.25em;
+      white-space: nowrap;
     }
 
     .zoom-control {
@@ -202,6 +309,37 @@
       font: 11px 'Orbitron', sans-serif;
       letter-spacing: 1.5px;
       pointer-events: none;
+    }
+
+    .parameter-mode-switch {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .parameter-mode-switch button {
+      flex: 1;
+      padding: 8px 9px;
+      font-size: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .air-enabled-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 14px;
+      padding: 0 2px 10px;
+      border-bottom: 1px solid rgba(0,255,136,0.2);
+      color: white;
+      font: 600 13px 'Exo 2', sans-serif;
+    }
+
+    .air-enabled-row button {
+      min-width: 64px;
+      padding: 6px 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
     }
 
     .dashboard {
@@ -336,7 +474,7 @@
     }
 
     .info-dialog {
-      width: 900px;
+      width: 950px;
       max-width: 85vw;
       max-height: 85vh;
       overflow-y: auto;
@@ -344,7 +482,10 @@
       border: 1px solid var(--theme);
       border-radius: 8px;
       background: #050505;
-      box-shadow: 0 0 20px var(--theme-glow), 0 0 34px rgba(0, 255, 136, 0.16);
+      box-shadow:
+        0 0 7px rgba(0, 255, 136, 0.55),
+        0 0 16px rgba(0, 255, 136, 0.28),
+        0 0 28px rgba(0, 255, 136, 0.12);
       color: white;
       text-align: left;
       font: 20px/1.7 'Exo 2', sans-serif;
@@ -354,13 +495,27 @@
     .info-dialog::-webkit-scrollbar { display: none; }
 
     .info-dialog h3 {
-      margin: 0 42px 14px 0;
-      color: var(--theme-soft);
-      font: 30px 'Orbitron', sans-serif;
-      text-shadow: 0 0 8px var(--theme-glow);
+      margin: 0 42px 10px 0;
+      color: #caffdf;
+      font: 600 30px 'Orbitron', sans-serif;
+      letter-spacing: 0.1px;
+      text-shadow:
+        0 0 2px rgba(0, 255, 136, 0.85),
+        0 0 5px rgba(0, 255, 136, 0.55),
+        0 0 10px rgba(0, 255, 136, 0.28);
     }
 
-    .info-dialog p { margin: 0 0 14px; }
+    .info-dialog h4 {
+      margin: 24px 0 10px;
+      color: #8cffbd;
+      padding-top: 10px;
+      padding-bottom: 20px;
+      text-align: center;
+      font: 500 22px 'Orbitron', sans-serif;
+      letter-spacing: 0.3px;
+  }
+
+    .info-dialog p { margin: 0 0 20px; }
     .info-dialog .equation {
       margin: 0px 0 6px;
       padding: 0px;
@@ -569,6 +724,10 @@
       .response-row .label { width: 120px; flex-basis: 120px; font-size: 13px; }
       .response-row .value { font-size: 14px; }
     }
+    #normalParameters { gap: 17px; }
+    #normalParameters > .parameter-row { margin-bottom: 0; }
+    .air-parameters { gap: 17px; }
+    .air-parameters > .parameter-row { margin-bottom: 0; }
   </style>
 
   <script>
@@ -595,7 +754,19 @@
 
   <div class="scene-wrap">
     <div class="scene-tools">
-      <button type="button" class="math-toggle" id="componentsToggle" onclick="toggleComponents()">↗ COMPONENTS: OFF</button>
+      <button type="button" class="math-toggle" id="componentsToggle" onclick="toggleComponents()">COMPONENTS: OFF</button>
+      <button type="button" class="math-toggle" id="forcesToggle" onclick="toggleForces()">FORCES: OFF</button>
+      <button type="button" class="model-mode-toggle" id="modelModeToggle" onclick="toggleAirResistance()">IDEAL</button>
+      <div class="wind-indicator" id="windIndicator" aria-live="polite" aria-label="Wind direction indicator">
+      <div class="wind-compass">
+        <span class="compass-y">+y</span>
+        <span class="compass-x">+x</span>
+        <span class="compass-minus-y">−y</span>
+        <span class="compass-minus-x">−x</span>
+        <span class="wind-arrow" id="windArrow">↑</span>
+      </div>
+        <div class="wind-indicator-reading" id="windIndicatorReading">CALM · 0.0 m/s</div>
+      </div>
     </div>
     <canvas id="scene" width="1000" height="500"></canvas>
     <div class="math-overlay" id="mathOverlay" aria-live="polite">
@@ -609,19 +780,31 @@
   <div class="dashboard">
     <section class="panel">
       <div class="heading-with-info"><h2 class="panel-title">Input Parameters</h2><button class="info-button" aria-label="More information about input parameters" onclick="showInfo('parameters')"><i class="fa-solid fa-circle-info"></i></button></div>
-      <div class="controls">
-        <div class="control parameter-row"><span class="symbol">x₀</span><input id="x0" type="range" min="-50" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="xLabel">0 m</span></div>
-        <div class="control parameter-row"><span class="symbol">y₀</span><input id="y0" type="range" min="0" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="yLabel">0 m</span></div>
-        <div class="control parameter-row"><span class="symbol">v₀</span><input id="speed" type="range" min="5" max="100" step="1" value="35" oninput="updateParameters()"><span class="parameter-value" id="speedLabel">35 m/s</span></div>
+      <div class="parameter-mode-switch">
+        <button type="button" class="active" id="normalParamsButton" onclick="setParameterMode('normal')">IDEAL</button>
+        <button type="button" id="airParamsButton" onclick="setParameterMode('air')">AIR + WIND</button>
+      </div>
+      <div class="controls" id="normalParameters">
+        <div class="control parameter-row"><span class="symbol wind-symbol">x<sub>0</sub></span><input id="x0" type="range" min="-50" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="xLabel">0 m</span></div>
+        <div class="control parameter-row"><span class="symbol wind-symbol">y<sub>0</sub></span><input id="y0" type="range" min="0" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="yLabel">0 m</span></div>
+        <div class="control parameter-row"><span class="symbol wind-symbol">v<sub>0</sub></span><input id="speed" type="range" min="5" max="100" step="1" value="35" oninput="updateParameters()"><span class="parameter-value" id="speedLabel">35 m/s</span></div>
         <div class="control parameter-row"><span class="symbol">θ</span><input id="angle" type="range" min="0" max="90" step="1" value="45" oninput="updateParameters()"><span class="parameter-value" id="angleLabel">45°</span></div>
         <div class="control parameter-row"><span class="symbol">g</span><input id="gravity" type="range" min="1" max="20" step="0.01" value="9.81" oninput="updateParameters()"><span class="parameter-value" id="gravityLabel">9.81 m/s²</span></div>
-        <div class="control parameter-row"><span class="symbol">t</span><input id="rate" type="range" min="0.25" max="3" step="0.05" value="1" oninput="updateParameters()"><span class="parameter-value" id="rateLabel">1.0×</span></div>
+        <div class="control parameter-row"><span class="symbol">s</span><input id="rate" type="range" min="0.25" max="3" step="0.05" value="1" oninput="updateParameters()"><span class="parameter-value" id="rateLabel">1.0×</span></div>
         
         
         
         
         
         
+      </div>
+      <div class="controls air-parameters" id="airParameters" style="display:none;">
+        <div class="control parameter-row"><span class="symbol">m</span><input id="mass" type="range" min="0.05" max="5" step="0.01" value="0.145" oninput="updateParameters()"><span class="parameter-value" id="massLabel">0.145 kg</span></div>
+        <div class="control parameter-row"><span class="symbol">d</span><input id="diameter" type="range" min="0.02" max="0.20" step="0.001" value="0.074" oninput="updateParameters()"><span class="parameter-value" id="diameterLabel">0.074 m</span></div>
+        <div class="control parameter-row"><span class="symbol">C<sub>d</sub></span><input id="dragCoefficient" type="range" min="0.1" max="1.5" step="0.01" value="0.47" oninput="updateParameters()"><span class="parameter-value" id="dragCoefficientLabel">0.47</span></div>
+        <div class="control parameter-row"><span class="symbol">ρ</span><input id="airDensity" type="range" min="0.5" max="2" step="0.01" value="1.225" oninput="updateParameters()"><span class="parameter-value" id="airDensityLabel">1.23 kg/m³</span></div>
+        <div class="control parameter-row"><span class="symbol wind-symbol">v<sub>wx</sub></span><input id="windX" type="range" min="-30" max="30" step="0.1" value="0" oninput="updateParameters()"><span class="parameter-value" id="windXLabel">0.0 m/s</span></div>
+        <div class="control parameter-row"><span class="symbol wind-symbol">v<sub>wy</sub></span><input id="windY" type="range" min="-20" max="20" step="0.1" value="0" oninput="updateParameters()"><span class="parameter-value" id="windYLabel">0.0 m/s</span></div>
       </div>
     </section>
 
@@ -649,7 +832,7 @@
     </div>
   </div>
 
-  <p class="note">Ideal projectile motion: air resistance and wind are neglected.</p>
+  <p class="note"></p>
 
   <a href="../index.html" class="back-button" id="backButton">
     <h2 class="return"><i class="fa-regular fa-rectangle-xmark"></i><span style="margin-right:8px;">&nbsp;Exit</span></h2>
@@ -674,17 +857,38 @@
         `
       },
       parameters: {
-        title: "Input Parameters",
+        title: "System Parameters",
         body: `
-          <p>These controls define the projectile's initial conditions and simulation settings.</p>
-          <div class="equation">\\[x_0,\\quad y_0,\\quad v_0,\\quad \\theta,\\quad g\\]</div>
-          <p>Initial speed \\(v_0\\) sets the launch velocity; launch angle \\(\\theta\\) determines its direction; gravity \\(g\\) sets the downward acceleration; and launch coordinates \\(x_0\\) and \\(y_0\\) define the starting position.</p>
-          <p>Simulation speed controls how quickly the animation runs, not the underlying physics.</p>
+        <h4>Ideal Projectile Motion</h4>
+          <p>Initial Position (x<sub>0</sub>, y<sub>0</sub>): The projectile's initial offset from the origin prior to launch</p>
+
+          <p>Initial Velocity (v<sub>0</sub>): The projectile's initial velocity immediately after launch</p>
+          
+          <p>Launch Angle (θ<sub>c</sub>): The launch angle with respect to the horizontal axis</p>
+
+          <p>Gravity (g): Constant downward acceleration due to the gravitational pull of the planet</p>
+
+          <p>Simulation speed (s): Multiplier for the elapsed time since the projectile was launched
+        <h4>Air Resistance + Wind</h4>
+          <p>Mass (m): The mass of the projectile, used to determine acceleration from the drag force:</p>
+          <div class="equation">\\[ \\vec{a_d}=\\frac{\\vec{F_d}}{m}\\]</div>
+
+          <p>Diameter (d): The diameter of the projectile, used to determine its cross-sectional area:</p> 
+          <div class="equation">\\[ A=\\pi(\\frac{d}{2})^2\\]</div>
+
+          <p>Drag Coefficient (C<sub>d</sub>): Describes how the projectile's shape and flow characteristics affect drag
+
+          <p>Air Density (ρ): The density of the surrounding air; denser air produces more drag</p>
+
+          <p>Wind Velocity (v<sub>wx</sub>, v<sub>wy</sub>): Wind velocity components, used to calculate the relative velocity to air:
+          <div class="equation">\\[\\vec{v}_{\\mathrm{rel}} = \\vec{v}_{\\mathrm{proj}} - \\vec{v}_{\\mathrm{wind}}\\]</div>
+
         `
       },
       responses: {
         title: "Response Variables",
         body: `
+        <h4>Ideal Projectile Motion</h4>
           <p>Position ($x(t), y(t)$): The projectile's offset from the origin in coordinate space</p>
           <div class="equation">\\[x(t) = x_0 + v_0\\cos(\\theta)t  \\qquad  y(t) = y_0 + v_0\\sin(\\theta)t - \\frac{1}{2}gt^2\\]</div>
 
@@ -700,6 +904,10 @@
 
           <p>Flight Time (T): The total time the projectile spends in the air</p>
           <div class="equation">\\[T = \\frac{v_0\\sin(\\theta)+\\sqrt{(v_0\\sin(\\theta)^2+2gy_0)}}{g}\\]</div>
+        <h4>Air Resistance + Wind</h4>
+          <p>The kinematic equations are only applicable in the ideal case where acceleration is constant, unlike when accounting for air resistance and wind.
+            In this case, numerical integration is needed to repeatedly evaluate the drag force and resulting acceleration before calculating the projectile's velocity and position at successive time steps.</p>
+
         `
       }
     };
@@ -768,8 +976,16 @@
       gravity: 9.81,
       x0: 0,
       y0: 0,
-      rate: 1
+      rate: 1,
+      mass: 0.145,
+      diameter: 0.074,
+      dragCoefficient: 0.47,
+      airDensity: 1.225,
+      windX: 0,
+      windY: 0
     };
+
+    let airResistanceEnabled = false;
 
     function readParameters() {
       params.speed = Number(document.getElementById("speed").value);
@@ -778,25 +994,114 @@
       params.x0 = Number(document.getElementById("x0").value);
       params.y0 = Number(document.getElementById("y0").value);
       params.rate = Number(document.getElementById("rate").value);
+      params.mass = Number(document.getElementById("mass").value);
+      params.diameter = Number(document.getElementById("diameter").value);
+      params.dragCoefficient = Number(document.getElementById("dragCoefficient").value);
+      params.airDensity = Number(document.getElementById("airDensity").value);
+      params.windX = Number(document.getElementById("windX").value);
+      params.windY = Number(document.getElementById("windY").value);
     }
 
+    let cachedResults = null;
+
     function getResults() {
+      if (cachedResults) return cachedResults;
       const a = params.angle * Math.PI / 180;
-      const vx = params.speed * Math.cos(a);
-      const vy = params.speed * Math.sin(a);
-      const discriminant = vy * vy + 2 * params.gravity * params.y0;
-      const flight = (vy + Math.sqrt(discriminant)) / params.gravity;
-      const range = vx * flight;
-      const maxHeight = params.y0 + (vy * vy) / (2 * params.gravity);
-      return { a, vx, vy, flight, range, maxHeight };
+      const initialVx = params.speed * Math.cos(a);
+      const initialVy = params.speed * Math.sin(a);
+
+      if (!airResistanceEnabled) {
+        const discriminant = initialVy * initialVy + 2 * params.gravity * params.y0;
+        const flight = (initialVy + Math.sqrt(discriminant)) / params.gravity;
+        const range = initialVx * flight;
+        const maxHeight = params.y0 + (initialVy * initialVy) / (2 * params.gravity);
+        return cachedResults = { a, vx: initialVx, vy: initialVy, flight, range, maxHeight, apexTime: initialVy > 0 ? initialVy / params.gravity : 0, samples: null };
+      }
+
+      const area = Math.PI * Math.pow(params.diameter / 2, 2);
+      const dragFactor = 0.5 * params.airDensity * params.dragCoefficient * area / params.mass;
+      const derivative = state => {
+        const relativeVx = state.vx - params.windX;
+        const relativeVy = state.vy - params.windY;
+        const relativeSpeed = Math.hypot(relativeVx, relativeVy);
+        return {
+          x: state.vx,
+          y: state.vy,
+          vx: -dragFactor * relativeSpeed * relativeVx,
+          vy: -params.gravity - dragFactor * relativeSpeed * relativeVy
+        };
+      };
+      const addScaled = (state, slope, scale) => ({
+        x: state.x + slope.x * scale, y: state.y + slope.y * scale,
+        vx: state.vx + slope.vx * scale, vy: state.vy + slope.vy * scale
+      });
+
+      const dt = 0.01;
+      let state = { x: params.x0, y: params.y0, vx: initialVx, vy: initialVy };
+      let time = 0, maxHeight = state.y, apexTime = 0;
+      const samples = [{ t: 0, ...state }];
+      for (let i = 0; i < 30000 && time < 300; i++) {
+        const k1 = derivative(state);
+        const k2 = derivative(addScaled(state, k1, dt / 2));
+        const k3 = derivative(addScaled(state, k2, dt / 2));
+        const k4 = derivative(addScaled(state, k3, dt));
+        const previous = state;
+        state = {
+          x: state.x + dt / 6 * (k1.x + 2*k2.x + 2*k3.x + k4.x),
+          y: state.y + dt / 6 * (k1.y + 2*k2.y + 2*k3.y + k4.y),
+          vx: state.vx + dt / 6 * (k1.vx + 2*k2.vx + 2*k3.vx + k4.vx),
+          vy: state.vy + dt / 6 * (k1.vy + 2*k2.vy + 2*k3.vy + k4.vy)
+        };
+        time += dt;
+        if (state.y > maxHeight) { maxHeight = state.y; apexTime = time; }
+        if (state.y <= 0 && time > 0) {
+          const fraction = previous.y / (previous.y - state.y);
+          state = {
+            x: previous.x + fraction * (state.x - previous.x), y: 0,
+            vx: previous.vx + fraction * (state.vx - previous.vx),
+            vy: previous.vy + fraction * (state.vy - previous.vy)
+          };
+          time = time - dt + fraction * dt;
+          samples.push({ t: time, ...state });
+          break;
+        }
+        samples.push({ t: time, ...state });
+      }
+      const last = samples[samples.length - 1];
+      return cachedResults = { a, vx: initialVx, vy: initialVy, flight: last.t, range: last.x - params.x0, maxHeight, apexTime, samples };
+    }
+
+    function interpolateState(t) {
+      const r = getResults();
+      if (!r.samples) {
+        const time = Math.min(t, r.flight);
+        return { x: params.x0 + r.vx * time, y: params.y0 + r.vy * time - 0.5 * params.gravity * time * time, vx: r.vx, vy: r.vy - params.gravity * time };
+      }
+      const samples = r.samples;
+      const target = Math.max(0, Math.min(t, r.flight));
+      let low = 0, high = samples.length - 1;
+      while (low < high - 1) {
+        const mid = Math.floor((low + high) / 2);
+        if (samples[mid].t <= target) low = mid; else high = mid;
+      }
+      const first = samples[low], second = samples[high];
+      const f = second.t === first.t ? 0 : (target - first.t) / (second.t - first.t);
+      return {
+        x: first.x + (second.x - first.x) * f,
+        y: first.y + (second.y - first.y) * f,
+        vx: first.vx + (second.vx - first.vx) * f,
+        vy: first.vy + (second.vy - first.vy) * f
+      };
     }
 
     function positionAt(t) {
-      const { vx, vy } = getResults();
-      return {
-        x: params.x0 + vx * t,
-        y: params.y0 + vy * t - 0.5 * params.gravity * t * t
-      };
+      const state = interpolateState(t);
+      return { x: state.x, y: state.y };
+    }
+
+    function velocityAt(t) {
+      const state = interpolateState(t);
+      return { vx: state.vx, vy: state.vy };
     }
 
     function updateMathReadout() {
@@ -812,7 +1117,14 @@
     function toggleComponents() {
       const button = document.getElementById("componentsToggle");
       const isVisible = button.classList.toggle("active");
-      button.textContent = isVisible ? "↗ COMPONENTS: ON" : "↗ COMPONENTS: OFF";
+      button.textContent = isVisible ? "COMPONENTS: ON" : "COMPONENTS: OFF";
+      draw();
+    }
+
+    function toggleForces() {
+      const button = document.getElementById("forcesToggle");
+      const isVisible = button.classList.toggle("active");
+      button.textContent = isVisible ? "FORCES: ON" : "FORCES: OFF";
       draw();
     }
 
@@ -825,7 +1137,29 @@
       draw();
     }
 
+    function setParameterMode(mode) {
+      const normal = mode === "normal";
+      document.getElementById("normalParameters").style.display = normal ? "" : "none";
+      document.getElementById("airParameters").style.display = normal ? "none" : "";
+      document.getElementById("normalParamsButton").classList.toggle("active", normal);
+      document.getElementById("airParamsButton").classList.toggle("active", !normal);
+    }
+
+    function toggleAirResistance() {
+      cachedResults = null;
+      airResistanceEnabled = !airResistanceEnabled;
+      const button = document.getElementById("modelModeToggle");
+      button.textContent = airResistanceEnabled ? "AERODYNAMIC" : "IDEAL";
+      button.classList.toggle("active", airResistanceEnabled);
+      updateWindIndicator();
+      document.querySelector(".note").textContent = airResistanceEnabled
+        ? ""
+        : "";
+      resetSimulation();
+    }
+
     function updateParameters() {
+      cachedResults = null;
       readParameters();
       updateMathReadout();
       document.getElementById("speedLabel").textContent = params.speed + " m/s";
@@ -834,7 +1168,34 @@
       document.getElementById("xLabel").textContent = params.x0 + " m";
       document.getElementById("yLabel").textContent = params.y0 + " m";
       document.getElementById("rateLabel").textContent = params.rate.toFixed(2) + "×";
+      document.getElementById("massLabel").textContent = params.mass.toFixed(3) + " kg";
+      document.getElementById("diameterLabel").textContent = params.diameter.toFixed(3) + " m";
+      document.getElementById("dragCoefficientLabel").textContent = params.dragCoefficient.toFixed(2);
+      document.getElementById("airDensityLabel").textContent = params.airDensity.toFixed(2) + " kg/m³";
+      document.getElementById("windXLabel").textContent = params.windX.toFixed(1) + " m/s";
+      document.getElementById("windYLabel").textContent = params.windY.toFixed(1) + " m/s";
+      updateWindIndicator();
       resetSimulation();
+    }
+
+    function updateWindIndicator() {
+      const indicator = document.getElementById("windIndicator");
+      const arrow = document.getElementById("windArrow");
+      const reading = document.getElementById("windIndicatorReading");
+      indicator.classList.toggle("visible", airResistanceEnabled);
+
+      const windSpeed = Math.hypot(params.windX, params.windY);
+      if (windSpeed < 0.05) {
+        arrow.style.opacity = "0";
+        reading.textContent = "CALM · 0.0 m/s";
+        return;
+      }
+
+      // The arrow's zero-degree direction is north (positive y).
+      const direction = Math.atan2(params.windX, params.windY) * 180 / Math.PI;
+      arrow.style.opacity = "1";
+      arrow.style.transform = `translate(-50%, -50%) rotate(${direction}deg)`;
+      reading.textContent = `WIND · ${windSpeed.toFixed(1)} m/s`;
     }
 
     function adjustZoom(factor) {
@@ -902,10 +1263,13 @@
       document.getElementById("sceneLabel").textContent =
         view === "plain" ? "COORDINATE VIEW" : "FIELD VIEW";
       document.getElementById("componentsToggle").style.display = view === "plain" ? "block" : "none";
+      document.getElementById("forcesToggle").style.display = view === "plain" ? "block" : "none";
       if (view !== "plain") {
+        document.getElementById("forcesToggle").classList.remove("active");
+        document.getElementById("forcesToggle").textContent = "FORCES: OFF";
         document.getElementById("mathOverlay").classList.remove("visible");
         document.getElementById("componentsToggle").classList.remove("active");
-        document.getElementById("componentsToggle").textContent = "↗ COMPONENTS: OFF";
+        document.getElementById("componentsToggle").textContent = "COMPONENTS: OFF";
       }
       draw();
     }
@@ -941,29 +1305,32 @@
 
     function updateReadouts() {
       const r = getResults();
-      const p = positionAt(Math.min(elapsed, r.flight));
+      const currentTime = Math.min(elapsed, r.flight);
+      const p = positionAt(currentTime);
+      const v = velocityAt(currentTime);
       const timeValue = document.getElementById("timeValue");
       timeValue.textContent = elapsed.toFixed(2) + " s";
       timeValue.classList.toggle("pending", hasLaunched && !landed);
-      const timeToApex = r.vy > 0 ? r.vy / params.gravity : 0;
-      const peakTimeReached = Math.min(elapsed, timeToApex);
-      const maxHeightReached = params.y0 + r.vy * peakTimeReached
-        - 0.5 * params.gravity * peakTimeReached * peakTimeReached;
+
+      let maxHeightReached = params.y0;
+      if (r.samples) {
+        for (const sample of r.samples) {
+          if (sample.t > currentTime) break;
+          maxHeightReached = Math.max(maxHeightReached, sample.y);
+        }
+      } else {
+        const peakTimeReached = Math.min(currentTime, r.apexTime);
+        maxHeightReached = params.y0 + r.vy * peakTimeReached - 0.5 * params.gravity * peakTimeReached * peakTimeReached;
+      }
       const heightValue = document.getElementById("heightValue");
       heightValue.textContent = maxHeightReached.toFixed(2) + " m";
-      const heightReached = r.vy <= 0 || elapsed >= timeToApex;
-      heightValue.classList.toggle("pending", hasLaunched && !heightReached);
+      heightValue.classList.toggle("pending", hasLaunched && currentTime < r.apexTime);
 
-      const maxRangeReached = Math.abs(r.vx * Math.min(elapsed, r.flight));
       const rangeValue = document.getElementById("rangeValue");
-      rangeValue.textContent = maxRangeReached.toFixed(2) + " m";
+      rangeValue.textContent = Math.abs(p.x - params.x0).toFixed(2) + " m";
       rangeValue.classList.toggle("pending", hasLaunched && !landed);
-
-      const vx = r.vx;
-      const vy = r.vy - params.gravity * Math.min(elapsed, r.flight);
-      document.getElementById("positionValue").textContent =
-        `${p.x.toFixed(2)}, ${Math.max(0, p.y).toFixed(2)} m`;
-      document.getElementById("currentSpeedValue").textContent = Math.sqrt(vx * vx + vy * vy).toFixed(2) + " m/s";
+      document.getElementById("positionValue").textContent = `${p.x.toFixed(2)}, ${Math.max(0, p.y).toFixed(2)} m`;
+      document.getElementById("currentSpeedValue").textContent = Math.hypot(v.vx, v.vy).toFixed(2) + " m/s";
       return p;
     }
 
@@ -1075,8 +1442,8 @@
       // They belong to the components overlay: hidden while Components is off.
       // The vertical guide is replaced by the permanent height marker at the apex.
       // The horizontal guide is replaced by the range marker after impact.
-      const timeToApex = r.vy > 0 ? r.vy / params.gravity : 0;
-      const apexReached = hasLaunched && r.vy > 0 && elapsed >= timeToApex;
+      const timeToApex = r.apexTime;
+      const apexReached = hasLaunched && r.apexTime > 0 && elapsed >= timeToApex;
       const componentsEnabled = document.getElementById("componentsToggle").classList.contains("active");
       if (componentsEnabled) {
         ctx.save();
@@ -1118,7 +1485,7 @@
 
       // Once the projectile reaches its apex, retain a solid height marker.
       if (apexReached) {
-        const apexX = params.x0 + r.vx * timeToApex;
+        const apexX = positionAt(timeToApex).x;
         const x = mapX(apexX);
         const topY = mapY(r.maxHeight);
         const bottomY = mapY(0);
@@ -1133,6 +1500,8 @@
         ctx.textBaseline = "middle";
         const midY = (topY + bottomY) / 2;
         // Keep the height marker as one continuous line, with its label to the right.
+        ctx.strokeStyle = "#999999";
+        ctx.fillStyle = "#999999";
         drawDimensionArrow(x, bottomY - inset, x, topY + inset);
         ctx.fillText(`H = ${r.maxHeight.toFixed(2)} m`, x + 12, midY);
         ctx.restore();
@@ -1158,13 +1527,14 @@
         const midX = (launchX + impactX) / 2;
         const midY = axisY - 3;
         // Keep the range marker continuous; place its label one text-height below.
+        ctx.strokeStyle = "#999999";
+        ctx.fillStyle = "#999999";
         drawDimensionArrow(startX, midY, endX, midY);
         ctx.fillText(`R = ${Math.abs(r.range).toFixed(2)} m`, midX, axisY + 28);
         ctx.restore();
       }
 
-      const vxNow = r.vx;
-      const vyNow = r.vy - params.gravity * Math.min(elapsed, r.flight);
+      const { vx: vxNow, vy: vyNow } = velocityAt(Math.min(elapsed, r.flight));
       const currentSpeed = Math.hypot(vxNow, vyNow);
       const directionAngle = Math.atan2(vyNow, vxNow);
       const directionDegrees = Math.atan2(vyNow, vxNow) * 180 / Math.PI;
@@ -1216,7 +1586,7 @@
       ctx.restore();
       }
 
-      // Components controls the direction-angle arc and its live label.
+      // Components are anchored to the initial launch position and launch angle.
       if (document.getElementById("componentsToggle").classList.contains("active")) {
         const arcRadius = 27;
       ctx.shadowBlur = 0;
@@ -1265,24 +1635,22 @@
       ctx.fill();
       ctx.restore();
 
-      // In Math Mode, show the projectile's instantaneous velocity components.
-      // Arrow lengths scale with component magnitude; vertical direction
-      // automatically reverses when the projectile begins descending.
+      // Show the initial velocity components at the launch point.
       if (document.getElementById("componentsToggle").classList.contains("active")) {
-        const vx = vxNow;
-        const vy = vyNow;
+        const launchX = mapX(params.x0);
+        const launchY = mapY(params.y0);
+        const angle = params.angle * Math.PI / 180;
         const componentScale = 2.9;
 
-        function drawComponentArrow(dx, dy, label, color, align = "left") {
+        function drawCurrentComponent(dx, dy, label, color, horizontal) {
           const magnitude = Math.hypot(dx, dy);
           if (magnitude < 0.01) return;
-          const length = Math.max(32, Math.min(250, magnitude * componentScale));
+          const length = Math.max(30, Math.min(210, magnitude * currentScale));
           const ux = dx / magnitude;
           const uy = dy / magnitude;
           const endX = projectileX + ux * length;
           const endY = projectileY + uy * length;
           const head = 9;
-
           ctx.save();
           ctx.strokeStyle = color;
           ctx.fillStyle = color;
@@ -1294,38 +1662,126 @@
           ctx.moveTo(projectileX, projectileY);
           ctx.lineTo(endX, endY);
           ctx.stroke();
-
-          const angle = Math.atan2(uy, ux);
+          const arrowAngle = Math.atan2(uy, ux);
           ctx.beginPath();
           ctx.moveTo(endX, endY);
-          ctx.lineTo(endX - head * Math.cos(angle - Math.PI / 6), endY - head * Math.sin(angle - Math.PI / 6));
-          ctx.lineTo(endX - head * Math.cos(angle + Math.PI / 6), endY - head * Math.sin(angle + Math.PI / 6));
+          ctx.lineTo(endX - head * Math.cos(arrowAngle - Math.PI / 6), endY - head * Math.sin(arrowAngle - Math.PI / 6));
+          ctx.lineTo(endX - head * Math.cos(arrowAngle + Math.PI / 6), endY - head * Math.sin(arrowAngle + Math.PI / 6));
           ctx.closePath();
           ctx.fill();
-
           ctx.shadowBlur = 0;
-          ctx.font = "600 17px 'Exo 2'";
-          ctx.textAlign = align;
-          let labelX;
-          let labelY;
-          if (label.startsWith("vₓ")) {
-            // Keep the horizontal label clear of the arrow. Move it above
-            // the arrow when the trajectory angle becomes negative.
-            ctx.textAlign = "center";
-            labelX = (projectileX + endX) / 2;
-            labelY = projectileY + (directionDegrees < 0 ? -13 : 30);
-          } else {
-            // Vertical component label sits to the left of the arrow.
-            ctx.textAlign = "right";
-            labelX = projectileX - 12;
-            labelY = (projectileY + endY) / 2 + 5;
-          }
-          ctx.fillText(label, labelX, labelY);
+          ctx.font = "600 16px 'Exo 2'";
+          ctx.textAlign = horizontal ? "center" : "right";
+          const horizontalLabelY = currentVelocity.vy < 0 ? projectileY - 16 : projectileY + 26;
+          ctx.fillText(label, horizontal ? (projectileX + endX) / 2 + 24 : projectileX - 12,
+            horizontal ? horizontalLabelY : (projectileY + endY) / 2 + 5);
           ctx.restore();
         }
 
-        drawComponentArrow(vx, 0, `vₓ = ${vx.toFixed(2)} m/s`, "#55c8ff", "left");
-        drawComponentArrow(0, -vy, `vᵧ = ${vy.toFixed(2)} m/s`, "#ffcf5a", vy < 0 ? "left" : "left");
+        // Resultant initial velocity, drawn along the launch direction.
+        const initialVelocityLength = Math.max(32, Math.min(250, params.speed * componentScale));
+        const initialVelocityEndX = launchX + Math.cos(angle) * initialVelocityLength;
+        const initialVelocityEndY = launchY - Math.sin(angle) * initialVelocityLength;
+        ctx.save();
+        ctx.strokeStyle = "#ffffff";
+        ctx.fillStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(launchX, launchY);
+        ctx.lineTo(initialVelocityEndX, initialVelocityEndY);
+        ctx.stroke();
+        const initialArrowAngle = Math.atan2(initialVelocityEndY - launchY, initialVelocityEndX - launchX);
+        ctx.beginPath();
+        ctx.moveTo(initialVelocityEndX, initialVelocityEndY);
+        ctx.lineTo(initialVelocityEndX - 10 * Math.cos(initialArrowAngle - Math.PI / 6), initialVelocityEndY - 10 * Math.sin(initialArrowAngle - Math.PI / 6));
+        ctx.lineTo(initialVelocityEndX - 10 * Math.cos(initialArrowAngle + Math.PI / 6), initialVelocityEndY - 10 * Math.sin(initialArrowAngle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.font = "600 17px 'Exo 2'";
+        ctx.textAlign = "left";
+        ctx.fillText(`v₀ = ${params.speed.toFixed(2)} m/s`, initialVelocityEndX + 10, initialVelocityEndY - 8);
+        ctx.restore();
+
+        // Also show the instantaneous velocity components at the projectile.
+        const currentVelocity = velocityAt(Math.min(elapsed, r.flight));
+        const currentScale = 2.9;
+        drawCurrentComponent(currentVelocity.vx, 0, `vₓ = ${currentVelocity.vx.toFixed(2)} m/s`, "#55c8ff", true);
+        drawCurrentComponent(0, -currentVelocity.vy, `vᵧ = ${currentVelocity.vy.toFixed(2)} m/s`, "#ffcf5a", false);
+
+      }
+
+      // Force diagram at the projectile's current position.
+      if (document.getElementById("forcesToggle").classList.contains("active")) {
+        const forceScale = 5;
+        const gravityLength = params.gravity * forceScale;
+        const forceOriginX = projectileX;
+        const forceOriginY = projectileY;
+
+        function drawForceArrow(dx, dy, label, color) {
+          const magnitude = Math.hypot(dx, dy);
+          if (magnitude < 0.01) return;
+          const length = Math.max(28, Math.min(145, magnitude));
+          const ux = dx / magnitude;
+          const uy = dy / magnitude;
+          const endX = forceOriginX + ux * length;
+          const endY = forceOriginY + uy * length;
+          const head = 10;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 3;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 8;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(forceOriginX, forceOriginY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+          const arrowAngle = Math.atan2(uy, ux);
+          ctx.beginPath();
+          ctx.moveTo(endX, endY);
+          ctx.lineTo(endX - head * Math.cos(arrowAngle - Math.PI / 6), endY - head * Math.sin(arrowAngle - Math.PI / 6));
+          ctx.lineTo(endX - head * Math.cos(arrowAngle + Math.PI / 6), endY - head * Math.sin(arrowAngle + Math.PI / 6));
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.font = "600 16px 'Exo 2'";
+          ctx.textAlign = label.startsWith("Fᵈ") ? "right" : "left";
+          ctx.fillText(label, label.startsWith("Fᵈ") ? endX - 9 : endX + 9, endY - 7);
+          ctx.restore();
+        }
+
+        // Gravity is always present and points vertically downward.
+        const gravityForce = params.mass * params.gravity;
+        drawForceArrow(0, gravityLength, `Fᵍ = ${gravityForce.toFixed(2)} N`, "#ffffff");
+
+        // Quadratic drag is only present when air resistance is enabled.
+        // Keep its screen-space vector so the net force can be calculated from both forces.
+        let dragVectorX = 0;
+        let dragVectorY = 0;
+        let dragForceMagnitude = 0;
+        if (airResistanceEnabled) {
+          const currentVelocity = velocityAt(Math.min(elapsed, r.flight));
+          const currentSpeed = Math.hypot(currentVelocity.vx, currentVelocity.vy);
+          const area = Math.PI * Math.pow(params.diameter / 2, 2);
+          const dragFactor = 0.5 * params.airDensity * params.dragCoefficient * area;
+          dragForceMagnitude = dragFactor * currentSpeed * currentSpeed;
+          const dragLength = dragForceMagnitude / params.mass * forceScale;
+          // Canvas y is inverted, so physical drag (-vx, -vy) maps to (-vx, +vy).
+          dragVectorX = -currentVelocity.vx / (currentSpeed || 1) * dragLength;
+          dragVectorY = currentVelocity.vy / (currentSpeed || 1) * dragLength;
+          drawForceArrow(
+            dragVectorX,
+            dragVectorY,
+            `Fᵈ = ${dragForceMagnitude.toFixed(2)} N`,
+            "#ff665c"
+          );
+        }
+
+
       }
 
       ctx.fillStyle = "#88ffaa";
@@ -1655,6 +2111,7 @@
     }
 
     updateParameters();
+    setParameterMode("normal");
 
     // Draw once on load, then redraw when the web fonts are ready so canvas
     // labels use the same typography as the rest of the simulation.
