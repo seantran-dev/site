@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometrical Optics Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--theme:#4da6ff;--theme-soft:#8bc8ff;--theme-dark:#1763a5;--panel:#080d14;--glow:rgba(77,166,255,.42)}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--theme);font-family:'Orbitron',sans-serif;text-align:center;opacity:0;animation:fade .5s ease forwards;overflow-x:hidden}
+@keyframes fade{to{opacity:1}}
+.header{margin:42px 0 8px;padding:0 15px;color:#fff;font-size:52px;text-shadow:0 0 8px rgba(77,166,255,.35)}
+.subtitle{margin:0 15px 20px;color:#8b9db8;font:14px 'Exo 2',sans-serif;letter-spacing:1px}
+button{color:var(--theme);background:#030711;border:1px solid var(--theme);border-radius:7px;padding:10px 17px;font:600 13px 'Orbitron',sans-serif;cursor:pointer;transition:.18s;box-shadow:0 3px 0 var(--theme-dark)}
+button:hover{color:#fff;background:rgba(77,166,255,.09);box-shadow:0 0 12px var(--glow),0 3px 0 var(--theme-dark);transform:translateY(-1px)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--theme-dark)}
+button.active{color:#06111d;background:var(--theme);box-shadow:0 0 13px var(--glow)}
+.header-wrap,.heading-with-info{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:28px}
+.info-button{display:inline-flex;align-items:center;justify-content:center;width:39px;height:34px;min-width:39px;padding:0;border:2px solid var(--theme);border-radius:7px;color:var(--theme-soft);font:600 16px 'Exo 2',sans-serif;box-shadow:0 4px 0 var(--theme-dark),0 0 7px rgba(77,166,255,.22);transform:translateY(0);transition:box-shadow .15s ease,filter .15s ease}
+.info-button:hover{background:#050912!important;border-color:var(--theme)!important;transform:translateY(0)!important;box-shadow:0 4px 0 var(--theme-dark),0 0 7px 1px rgba(77,166,255,.75),0 0 18px rgba(77,166,255,.55)!important;filter:none}
+.info-button:active{transform:translateY(4px)!important;box-shadow:0 0 0 var(--theme-dark)!important}
+
+.view-switch{position:absolute;top:12px;right:16px;z-index:2;display:flex;justify-content:flex-end;gap:10px;margin:0}
+.scene-wrap{width:min(1040px,calc(100% - 30px));margin:24px auto 0;position:relative}
+canvas{display:block;width:100%;aspect-ratio:2/1;background:#020711;border:1px solid var(--theme);border-radius:10px;box-shadow:0 0 7px var(--glow)}
+.scene-label{position:absolute;top:18px;bottom:auto;left:17px;color:#8bc8ff;font:11px 'Orbitron',sans-serif;letter-spacing:1px;text-shadow:0 0 8px var(--glow)}
+.dashboard{width:min(1040px,calc(100% - 30px));margin:24px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}
+.panel{position:relative;min-width:0;padding:18px 20px 20px;border:1px solid var(--theme);border-radius:10px;box-shadow:0 0 6px rgba(77,166,255,.35);background:rgba(77,166,255,.018)}
+.panel-title{margin:0;padding-bottom:0;border-bottom:none;color:#c9e4ff;font:500 clamp(23px,2.7vw,29px) 'Orbitron',sans-serif;letter-spacing:-.6px;text-align:center;text-shadow:0 0 4px rgba(77,166,255,.85),0 0 10px rgba(77,166,255,.55),0 0 20px rgba(77,166,255,.28)}
+.controls{display:flex;flex-direction:column;gap:17px;margin-top:0}
+.parameter-row{display:grid;grid-template-columns:42px minmax(0,1fr) 112px;align-items:center;gap:14px;margin-bottom:10px;padding-right:12px}
+.parameter-row:last-child{margin-bottom:0}
+.symbol{color:var(--theme-soft);font-size:28px;line-height:1;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:14px;background:#000;border:3px solid var(--theme);border-radius:10px;outline:none;box-shadow:0 3px 0 var(--theme-dark);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:23px;height:23px;border-radius:50%;background:#000;border:2px solid var(--theme);box-shadow:0 2px 0 var(--theme-dark)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#000;border:2px solid var(--theme)}
+.parameter-value{color:#c9e4ff;font:24px 'Orbitron',sans-serif;text-align:center;text-shadow:0 0 5px rgba(77,166,255,.7),0 0 12px rgba(77,166,255,.3);white-space:nowrap}
+.response-column{display:flex;flex-direction:column;gap:15px}
+.dashboard{align-items:stretch}
+.dashboard>.panel,.response-column>.panel{height:100%;box-sizing:border-box}
+.response-list{display:flex;flex-direction:column;gap:0;margin-top:0}
+.response-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:9px 10px;border:0}
+.response-row .label{color:#fff;font:24px 'Orbitron',sans-serif;width:175px;text-align:left;flex:0 0 175px;white-space:nowrap;letter-spacing:0;text-shadow:none}
+.response-row .value{color:#c9e4ff;font:24px 'Orbitron',sans-serif;text-align:right;text-shadow:0 0 5px rgba(77,166,255,.7),0 0 12px rgba(77,166,255,.3);white-space:nowrap;transition:color 180ms ease,text-shadow 180ms ease}
+.actions{display:flex;justify-content:center;gap:14px}
+.note{font:13px 'Exo 2',sans-serif;color:#7188a5;margin:22px auto 30px;max-width:900px;padding:0 18px;line-height:1.6}
+.back-button{display:inline-block;text-decoration:none;color:var(--theme-soft);margin:0 auto 30px}
+.return{font-size:14px;letter-spacing:1px}
+.info-overlay{display:none;position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:20px}
+.info-overlay.show{display:flex}
+.info-dialog{position:relative;width:min(620px,100%);max-height:80vh;overflow:auto;text-align:left;background:#070e18;border:1px solid var(--theme);border-radius:10px;padding:28px;box-shadow:0 0 25px var(--glow);font:15px 'Exo 2',sans-serif;color:#d5eaff;line-height:1.65}
+.info-dialog h3{font:600 20px 'Orbitron',sans-serif;color:#fff;margin:0 35px 18px 0}
+.dialog-close{position:absolute;right:15px;top:13px;padding:5px 10px}
+@media(max-width:720px){.header{font-size:34px}.dashboard{grid-template-columns:1fr}.panel{padding:16px}.parameter-row{grid-template-columns:42px minmax(0,1fr) 100px;gap:10px;padding-right:0}.parameter-row .symbol{font-size:25px}.parameter-value{font-size:18px}.response-row .label{width:130px;flex-basis:130px;font-size:17px}.response-row .value{font-size:17px}.panel-title{font-size:22px}}
+.back-button {
+      position: fixed;
+      top: 12px;
+      left: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      text-decoration: none;
+      color: white;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0);
+      font-size: 24px;
+      font-family: 'Orbitron', sans-serif;
+      box-shadow: 0 0 0 var(--theme-glow);
+      z-index: 1000;
+      transition: text-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-button .return {
+      font-size: 32px;
+      transition: transform 0.2s ease, text-shadow 0.3s ease;
+    }
+
+    .back-button:hover .return {
+      transform: scale(1.05);
+      text-shadow: 0 0 12px #ff6600;
+    }
+.back-button .return{font-size:32px;transition:text-shadow .3s ease}
+
+
+.header-wrap{align-items:center}.header-wrap .info-button{width:52px;height:46px;min-width:52px;font-size:27px;border-radius:8px;align-self:center;position:relative;top:6px}
+.header-wrap .info-button i{font-size:27px}
+.back-button .return i{font-size:30px;vertical-align:middle}
+
+/* Match Projectile Motion title-row geometry exactly */
+.header-wrap{display:flex;justify-content:center;align-items:center;gap:13px;margin:42px 15px 8px}
+.header-wrap .header{margin:0}
+.header-wrap .info-button{align-self:center;position:relative;top:0;width:66px;min-width:66px;height:57px;border-radius:8px;font-size:31px}
+.header-wrap .info-button i{font-size:31px}
+
+/* Projectile Motion button interaction and information-dialog styling */
+button {
+  color: var(--theme);
+  background: #050912;
+  border: 1px solid var(--theme);
+  border-radius: 7px;
+  padding: 10px 17px;
+  font: 600 13px 'Orbitron', sans-serif;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, color 0.2s ease, background 0.2s ease;
+  box-shadow: 0 3px 0 var(--theme-dark);
+}
+
+button:hover {
+  color: white;
+  background: rgba(77, 166, 255, 0.09);
+  box-shadow: 0 0 12px rgba(77, 166, 255, 0.45), 0 3px 0 var(--theme-dark);
+  transform: translateY(-1px);
+}
+
+.info-button,
+.info-button:hover,
+.info-button:focus-visible {
+  color: var(--theme-soft);
+}
+
+.info-button:hover {
+  background: #050912;
+  transform: translateY(0);
+  box-shadow: 0 4px 0 var(--theme-dark), 0 0 10px var(--glow), 0 0 18px var(--glow);
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--theme-dark);
+}
+
+button.active {
+  color: black;
+  background: var(--theme);
+  box-shadow: 0 0 13px rgba(77, 166, 255, 0.45);
+}
+
+.info-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.82);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.info-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.info-dialog {
+  position: relative;
+  width: 950px;
+  max-width: 85vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid var(--theme);
+  border-radius: 8px;
+  background: #050505;
+  box-shadow: 0 0 7px rgba(77, 166, 255, 0.55), 0 0 16px rgba(77, 166, 255, 0.28), 0 0 28px rgba(77, 166, 255, 0.12);
+  color: white;
+  text-align: left;
+  font: 20px/1.7 'Exo 2', sans-serif;
+  scrollbar-width: none;
+  transform: translateY(8px) scale(0.99);
+  transition: transform 0.2s ease;
+}
+
+.info-overlay.show .info-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.info-dialog::-webkit-scrollbar { display: none; }
+
+.info-dialog h3 {
+  margin: 0 42px 10px 0;
+  color: #c9e4ff;
+  font: 600 30px 'Orbitron', sans-serif;
+  letter-spacing: 0.1px;
+  text-shadow: 0 0 2px rgba(77, 166, 255, 0.85), 0 0 5px rgba(77, 166, 255, 0.55), 0 0 10px rgba(77, 166, 255, 0.28);
+}
+
+.info-dialog h4 {
+  margin: 24px 0 10px;
+  color: #8bc8ff;
+  padding-top: 10px;
+  padding-bottom: 20px;
+  text-align: center;
+  font: 500 22px 'Orbitron', sans-serif;
+  letter-spacing: 0.3px;
+}
+
+.info-dialog p { margin: 0 0 20px; }
+.info-dialog .equation {
+  margin: 0 0 6px;
+  padding: 0;
+  color: #fff;
+  text-align: center;
+  font-size: 20px;
+  overflow-x: visible;
+  text-shadow: none;
+}
+.info-dialog .equation mjx-container { color: #fff !important; }
+.info-dialog .dialog-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  float: right;
+  min-width: 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 16px;
+}
+
+/* Exit control: smooth shared hover animation and centered outlined X */
+.back-button .return {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  font-size: 32px;
+  line-height: 1;
+  transform: scale(1);
+  transform-origin: left center;
+  transition: transform 0.2s ease, text-shadow 0.3s ease;
+}
+.back-button .return i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 31px;
+  line-height: 1;
+  vertical-align: middle;
+  margin-right: 1px;
+}
+.back-button .return span {
+  display: inline-block;
+  line-height: 1;
+}
+.back-button:hover .return {
+  transform: scale(1.05);
+  text-shadow: 0 0 12px #ff6600;
+}
+
+@media(max-width:620px){
+  .view-switch{top:38px;right:10px;gap:6px}
+  .view-switch button{padding:7px 9px;font-size:10px}
+  .scene-label{top:13px;left:12px;font-size:9px}
+}
+</style>
+</head>
+<body>
+<div class="header-wrap"><h1 class="header">Geometrical Optics</h1><button class="info-button" aria-label="More information about geometrical optics" onclick="showInfo('overview')"><i class="fa-solid fa-circle-info"></i></button></div>
+
+<div class="scene-wrap"><canvas id="scene" width="1000" height="500"></canvas><div class="scene-label">OPTICAL BENCH · SIDE VIEW</div><div class="view-switch"><button class="active" id="raysButton" onclick="setRays()">Principal Rays: ON</button><button id="labelsButton" onclick="toggleLabels()">Labels: ON</button></div></div>
+<div class="dashboard">
+<section class="panel">
+<div class="heading-with-info"><h2 class="panel-title">Input Parameters</h2><button class="info-button" onclick="showInfo('parameters')"><i class="fa-solid fa-circle-info"></i></button></div>
+<div class="controls">
+<div class="parameter-row"><span class="symbol">R</span><input id="radius" type="range" min="10" max="60" step="1" value="15"><span class="parameter-value" id="radiusVal">15 cm</span></div>
+<div class="parameter-row"><span class="symbol">D</span><input id="diameter" type="range" min="4" max="18" step=".5" value="12"><span class="parameter-value" id="diameterVal">12.0 cm</span></div>
+<div class="parameter-row"><span class="symbol">n</span><input id="index" type="range" min="1.1" max="2" step=".01" value="1.5"><span class="parameter-value" id="indexVal">1.50</span></div>
+<div class="parameter-row"><span class="symbol">d<sub>o</sub></span><input id="objectDistance" type="range" min="5" max="100" step="1" value="30"><span class="parameter-value" id="objectDistanceVal">30 cm</span></div>
+<div class="parameter-row"><span class="symbol">h<sub>o</sub></span><input id="objectHeight" type="range" min="2" max="12" step=".5" value="6"><span class="parameter-value" id="objectHeightVal">6 cm</span></div>
+</div>
+</section>
+<div class="response-column">
+<section class="panel">
+<div class="heading-with-info"><h2 class="panel-title">Response Variables</h2><button class="info-button" onclick="showInfo('responses')"><i class="fa-solid fa-circle-info"></i></button></div>
+<div class="response-list">
+<div class="response-row"><span class="label">Focal Length</span><span class="value" id="focalValue">20.00 cm</span></div>
+<div class="response-row"><span class="label">Image Distance</span><span class="value" id="imageDistanceValue">60.00 cm</span></div>
+<div class="response-row"><span class="label">Magnification</span><span class="value" id="magnificationValue">−2.00×</span></div>
+<div class="response-row"><span class="label">Image Height</span><span class="value" id="imageHeightValue">−12.00 cm</span></div>
+<div class="response-row"><span class="label">Orientation</span><span class="value" id="orientationValue">Inverted</span></div>
+<div class="response-row"><span class="label">Image Type</span><span class="value" id="imageTypeValue">Real</span></div>
+</div>
+</section>
+<div class="actions"><button onclick="resetParameters()">Reset</button></div>
+</div>
+</div>
+
+<a href="../index.html" class="back-button" id="backButton">
+    <h2 class="return"><i class="fa-regular fa-rectangle-xmark"></i><span style="margin-right:8px;">&nbsp;Exit</span></h2>
+  </a>
+<div class="info-overlay" id="infoOverlay" onclick="if(event.target===this)closeInfo()"><div class="info-dialog"><button class="dialog-close" onclick="closeInfo()">✕</button><h3 id="infoTitle"></h3><div id="infoBody"></div></div></div>
+<script>
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+let showRays=true,showText=true,viewZoom=1,viewOffset=0,dragging=false,lastPointerX=0;
+const ids=['radius','diameter','index','objectDistance','objectHeight'];
+const defaults={radius:15,diameter:12,index:1.5,objectDistance:30,objectHeight:6};
+function params(){return Object.fromEntries(ids.map(id=>[id,Number(document.getElementById(id).value)]))}
+function fmt(v){return Number.isFinite(v)?v.toFixed(2):'∞'}
+function update(){
+ const p=params(),f=p.radius/(2*(p.index-1)),do_=p.objectDistance;
+ const denom=1/f-1/do_,di=Math.abs(denom)<1e-9?Infinity:1/denom;
+ const m=Number.isFinite(di)?-di/do_:Infinity,hi=m*p.objectHeight;
+ document.getElementById('radiusVal').textContent=p.radius+' cm';
+ document.getElementById('diameterVal').textContent=p.diameter.toFixed(1)+' cm';
+ document.getElementById('indexVal').textContent=p.index.toFixed(2);
+ document.getElementById('objectDistanceVal').textContent=do_+' cm';
+ document.getElementById('objectHeightVal').textContent=p.objectHeight.toFixed(1)+' cm';
+ document.getElementById('focalValue').textContent=fmt(f)+' cm';
+ document.getElementById('imageDistanceValue').textContent=Number.isFinite(di)?fmt(di)+' cm':'∞';
+ document.getElementById('magnificationValue').textContent=Number.isFinite(m)?(m<0?'−':'')+Math.abs(m).toFixed(2)+'×':'∞';
+ document.getElementById('imageHeightValue').textContent=Number.isFinite(hi)?(hi<0?'−':'')+Math.abs(hi).toFixed(2)+' cm':'∞';
+ document.getElementById('orientationValue').textContent=!Number.isFinite(m)?'At infinity':m<0?'Inverted':'Upright';
+ document.getElementById('imageTypeValue').textContent=!Number.isFinite(di)?'At infinity':di>0?'Real':'Virtual';
+ draw(p,f,di,hi);
+}
+function draw(p,f,di,hi){
+ const w=canvas.width,h=canvas.height,cx=500+viewOffset,cy=260,scale=10*viewZoom;
+ ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#030a14');bg.addColorStop(1,'#02050b');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='rgba(77,166,255,.09)';ctx.lineWidth=1;
+ for(let x=20;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,h-20);ctx.stroke()}
+ for(let y=20;y<h;y+=40){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(w-20,y);ctx.stroke()}
+ const X=cm=>cx+cm*scale,Y=cm=>cy-cm*scale;
+ ctx.strokeStyle='rgba(190,220,255,.75)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(35,cy);ctx.lineTo(965,cy);ctx.stroke();
+ ctx.fillStyle='#c9e4ff';ctx.font='16px Orbitron';if(showText)ctx.fillText('Optical axis',45,cy+24);
+ const top=Y(p.diameter/2),bottom=Y(-p.diameter/2);
+ const lensGrad=ctx.createLinearGradient(cx-23,0,cx+23,0);lensGrad.addColorStop(0,'rgba(255,255,255,.18)');lensGrad.addColorStop(.5,'rgba(255,255,255,.72)');lensGrad.addColorStop(1,'rgba(255,255,255,.18)');
+ ctx.fillStyle=lensGrad;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.shadowColor='rgba(255,255,255,.9)';ctx.shadowBlur=14;
+ ctx.beginPath();ctx.moveTo(cx,top);ctx.bezierCurveTo(cx-31,top+28,cx-31,bottom-28,cx,bottom);ctx.bezierCurveTo(cx+31,bottom-28,cx+31,top+28,cx,top);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ const objX=X(-p.objectDistance),objY=Y(p.objectHeight),imgX=Number.isFinite(di)?X(di):965,imgY=Number.isFinite(hi)?Y(hi):cy;
+ function arrow(x,y,color,label){ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,cy);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y+ (y<cy?12:-12));ctx.lineTo(x+7,y+(y<cy?12:-12));ctx.closePath();ctx.fill();if(showText){ctx.font='16px Orbitron';ctx.fillText(label,x-35,y+(y<cy?-14:24))}}
+ arrow(objX,objY,'#ffc76c','Object');
+ if(Number.isFinite(di)&&Math.abs(imgX)<3000&&Math.abs(imgY)<3000)arrow(imgX,imgY,'#ff8b8b','Image');
+ const F=X(f),Fm=X(-f);
+ ctx.fillStyle='#8bc8ff';ctx.beginPath();ctx.arc(F,cy,4,0,Math.PI*2);ctx.arc(Fm,cy,4,0,Math.PI*2);ctx.fill();
+ if(showText){ctx.font='16px Orbitron';ctx.fillStyle='#c9e4ff';ctx.fillText('F',F-5,cy+23);ctx.fillText('F',Fm-5,cy+23);ctx.fillText('O',cx+10,cy+21)}
+ if(showRays){
+  const ray=(pts,color)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.shadowColor=color;ctx.shadowBlur=6;ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();ctx.shadowBlur=0};
+  // Trace two marginal rays from the object tip to the upper and lower edges of the lens.
+  // At the thin lens, the outgoing slope changes by -y/f (paraxial thin-lens model).
+  const objectTip=[objX,objY];
+  const edgeYs=[p.diameter/2,-p.diameter/2];
+  const rayColors=['#ffc76c','#4da6ff'];
+  edgeYs.forEach((edgeY,i)=>{
+   const hitX=cx,hitY=cy-edgeY*scale;
+   const incidentSlope=(edgeY-p.objectHeight)/p.objectDistance;
+   const outgoingSlope=incidentSlope-edgeY/f;
+   const endX=Math.max(cx+40,w-35);
+   const endY=hitY-outgoingSlope*(endX-cx);
+   ray([objectTip,[hitX,hitY],[endX,endY]],rayColors[i]);
+  });
+  // The central principal ray passes through the optical centre without changing direction.
+  const centralSlope=(cy-objY)/(cx-objX);
+  const centralEndX=Math.max(cx+40,w-35);
+  const centralEndY=cy-centralSlope*(centralEndX-cx);
+  if(Number.isFinite(di)&&di>0){
+   // For a real image, terminate the central ray exactly at the image tip.
+   ray([objectTip,[cx,cy],[imgX,imgY]],'#8bc8ff');
+  }else{
+   ray([objectTip,[cx,cy],[centralEndX,centralEndY]],'#8bc8ff');
+   if(Number.isFinite(di)&&di<0){
+    // For a virtual image, show the backward extension through the virtual image tip.
+    ctx.save();ctx.setLineDash([6,6]);ray([[imgX,imgY],[cx,cy]],'#8bc8ff');ctx.restore();
+   }
+  }
+  if(Number.isFinite(di)&&di<0){
+   // Back-project the diverging rays to show where their virtual extensions meet.
+   ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,139,139,.75)';ctx.lineWidth=1.5;
+   edgeYs.forEach(edgeY=>{
+    const hitY=cy-edgeY*scale;
+    const incidentSlope=(edgeY-p.objectHeight)/p.objectDistance;
+    const outgoingSlope=incidentSlope-edgeY/f;
+    const virtualX=X(di),virtualY=hitY-outgoingSlope*(virtualX-cx);
+    ctx.beginPath();ctx.moveTo(cx,hitY);ctx.lineTo(virtualX,virtualY);ctx.stroke();
+   });
+   ctx.restore();
+  }
+ }
+}
+function setRays(){showRays=!showRays;document.getElementById('raysButton').textContent='Principal Rays: '+(showRays?'ON':'OFF');document.getElementById('raysButton').classList.toggle('active',showRays);update()}
+function toggleLabels(){showText=!showText;document.getElementById('labelsButton').textContent='Labels: '+(showText?'ON':'OFF');document.getElementById('labelsButton').classList.toggle('active',showText);update()}
+function resetParameters(){for(const id of ids)document.getElementById(id).value=defaults[id];update()}
+function showInfo(which){
+ const content={
+ overview:['Geometrical Optics','This simulation explores image formation with a thin, symmetric converging lens. The object is placed to the left of the lens. The principal rays show how light from the top of the object determines the image location and orientation.'],
+ parameters:['Input Parameters','R is the magnitude of the radius of curvature of each surface in this symmetric biconvex model. D is the lens diameter. n is the refractive index relative to air. dₒ is the object distance, and hₒ is the object height.'],
+ responses:['Response Variables','The focal length is calculated with the symmetric thin-lens form of the lensmaker equation: 1/f = 2(n − 1)/R. Image distance follows 1/f = 1/dₒ + 1/dᵢ. Lateral magnification is M = −dᵢ/dₒ, and image height is hᵢ = M hₒ. A positive image distance indicates a real image; a negative distance indicates a virtual image.']
+ };
+ document.getElementById('infoTitle').textContent=content[which][0];document.getElementById('infoBody').textContent=content[which][1];document.getElementById('infoOverlay').classList.add('show')
+}
+function closeInfo(){document.getElementById('infoOverlay').classList.remove('show')}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',update));
+canvas.style.cursor='grab';
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastPointerX=e.clientX;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const rect=canvas.getBoundingClientRect();viewOffset+=(e.clientX-lastPointerX)*(canvas.width/rect.width);lastPointerX=e.clientX;update()});
+function stopCanvasDrag(){dragging=false;canvas.style.cursor='grab'}
+canvas.addEventListener('pointerup',stopCanvasDrag);
+canvas.addEventListener('pointercancel',stopCanvasDrag);
+canvas.addEventListener('wheel',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect(),mouseX=(e.clientX-rect.left)*(canvas.width/rect.width);const oldScale=10*viewZoom;const worldX=(mouseX-(500+viewOffset))/oldScale;const factor=e.deltaY<0?1.12:1/1.12;viewZoom=Math.max(.4,Math.min(5,viewZoom*factor));const newScale=10*viewZoom;viewOffset=mouseX-500-worldX*newScale;update()},{passive:false});
+update();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(update);
+</script>
+</body>
+</html>
