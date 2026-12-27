@@ -876,27 +876,27 @@
         title: "System Parameters",
         body: `
         <h4>Ideal Projectile Motion</h4>
-          <p>Initial Position (x<sub>0</sub>, y<sub>0</sub>): The projectile's initial offset from the origin prior to launch</p>
+          <p><b>Initial Position</b> (x<sub>0</sub>, y<sub>0</sub>): The projectile's initial offset from the origin prior to launch</p>
 
-          <p>Initial Velocity (v<sub>0</sub>): The projectile's initial velocity immediately after launch</p>
+          <p><b>Initial Velocity</b> (v<sub>0</sub>): The projectile's initial velocity immediately after launch</p>
           
-          <p>Launch Angle (θ<sub>c</sub>): The launch angle with respect to the horizontal axis</p>
+          <p><b>Launch Angle</b> (θ<sub>c</sub>): The launch angle with respect to the horizontal axis</p>
 
-          <p>Gravity (g): Constant downward acceleration due to the gravitational pull of the planet</p>
+          <p><b>Gravity</b> (g): Constant downward acceleration due to the gravitational pull of the planet</p>
 
-          <p>Simulation speed (s): Multiplier for the elapsed time since the projectile was launched
+          <p><b>Simulation speed</b> (s): Multiplier for the elapsed time since the projectile was launched
         <h4>Air Resistance + Wind</h4>
-          <p>Mass (m): The mass of the projectile, used to determine acceleration from the drag force:</p>
+          <p><b>Mass</b> (m): The mass of the projectile, used to determine acceleration from the drag force:</p>
           <div class="equation">\\[ \\vec{a_d}=\\frac{\\vec{F_d}}{m}\\]</div>
 
-          <p>Diameter (d): The diameter of the projectile, used to determine its cross-sectional area:</p> 
+          <p><b>Diameter</b> (d): The diameter of the projectile, used to determine its cross-sectional area:</p> 
           <div class="equation">\\[ A=\\pi(\\frac{d}{2})^2\\]</div>
 
-          <p>Drag Coefficient (C<sub>d</sub>): Describes how the projectile's shape and flow characteristics affect drag
+          <p><b>Drag Coefficient</b> (C<sub>d</sub>): Describes how the projectile's shape and flow characteristics affect drag
 
-          <p>Air Density (ρ): The density of the surrounding air; denser air produces more drag</p>
+          <p><b>Air Density</b> (ρ): The density of the surrounding air; denser air produces more drag</p>
 
-          <p>Wind Velocity (v<sub>wx</sub>, v<sub>wy</sub>): Wind velocity components, used to calculate the relative velocity to air:
+          <p><b>Wind Velocity</b> (v<sub>wx</sub>, v<sub>wy</sub>): Wind velocity components, used to calculate the relative velocity to air:
           <div class="equation">\\[\\vec{v}_{\\mathrm{rel}} = \\vec{v}_{\\mathrm{proj}} - \\vec{v}_{\\mathrm{wind}}\\]</div>
 
         `
@@ -905,20 +905,20 @@
         title: "Response Variables",
         body: `
         <h4>Ideal Projectile Motion</h4>
-          <p>Position ($x(t), y(t)$): The projectile's offset from the origin in coordinate space</p>
+          <p><b>Position </b>($x(t), y(t)$): The projectile's offset from the origin in coordinate space</p>
           <div class="equation">\\[x(t) = x_0 + v_0\\cos(\\theta)t  \\qquad  y(t) = y_0 + v_0\\sin(\\theta)t - \\frac{1}{2}gt^2\\]</div>
 
-          <p>Velocity ($v$): Vector combination of horizontal ($v_x$) and vertical ($v_y$) velocity components</p>
+          <p><b>Velocity </b>($v$): Vector combination of horizontal ($v_x$) and vertical ($v_y$) velocity components</p>
           <div class="equation">\\[ v_x = v_0\\cos(\\theta)  \\qquad  v_y = v_0\\sin(\\theta) \\]</div>
           <div class="equation">\\[v = \\sqrt{v_x^2 + v_y^2}\\]</div>
 
-          <p>Max Height (H): The largest vertical offset of the projectile throughout its trajectory</p>
+          <p><b>Max Height </b>(H): The largest vertical offset of the projectile throughout its trajectory</p>
           <div class="equation">\\[H_{\\mathrm{max}} = y_0 + \\frac{v_0\\sin(\\theta)^2}{2g}\\]</div>
 
-          <p>Range (R): The total horizontal displacement of the projectile</p>
+          <p><b>Range </b>(R): The total horizontal displacement of the projectile</p>
           <div class="equation">\\[R = v_xT\\]</div>
 
-          <p>Flight Time (T): The total time the projectile spends in the air</p>
+          <p><b>Flight Time </b>(T): The total time the projectile spends in the air</p>
           <div class="equation">\\[T = \\frac{v_0\\sin(\\theta)+\\sqrt{(v_0\\sin(\\theta)^2+2gy_0)}}{g}\\]</div>
         <h4>Air Resistance + Wind</h4>
           <p>The kinematic equations are only applicable in the ideal case where acceleration is constant, unlike when accounting for air resistance and wind.
