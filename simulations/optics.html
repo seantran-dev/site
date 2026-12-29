@@ -138,8 +138,8 @@ canvas {
     bottom:auto;
     left:17px;
     color:#8bc8ff;
-    font:11px 'Orbitron',sans-serif;
-    letter-spacing:1px;
+    font:22px 'Orbitron',sans-serif;
+    letter-spacing:1.5px;
     text-shadow:0 0 8px var(--glow)
 }
 .dashboard {
@@ -198,6 +198,56 @@ canvas {
     vertical-align:sub;
     line-height:0;
     margin-left:-.08em
+}
+.mode-selectors {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    margin:0 12px 6px 0;
+}
+.mode-selector {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+}
+.mode-selector-label {
+    color:var(--theme-soft);
+    font:600 12px 'Orbitron',sans-serif;
+    text-align:center;
+    letter-spacing:.3px;
+}
+.selector-toggles {
+    display:flex;
+    gap:8px;
+    width:100%;
+}
+.selector-toggles button {
+    flex:1;
+    min-width:0;
+    padding:9px 10px;
+    border:1px solid rgba(139,200,255,.45);
+    border-radius:5px;
+    background:#07111d;
+    color:#c9e4ff;
+    font:600 12px 'Orbitron',sans-serif;
+    cursor:pointer;
+    transition:all .2s ease;
+}
+.selector-toggles button.active {
+    background:rgba(77,166,255,.32);
+    border-color:var(--theme);
+    color:#fff;
+    box-shadow:0 0 7px rgba(77,166,255,.65),0 0 15px rgba(77,166,255,.4);
+}
+.selector-toggles button:hover {
+    border-color:var(--theme);
+    box-shadow:0 3px 0 var(--theme-dark),0 0 9px rgba(77,166,255,.45);
+}
+.selector-toggles button.active:hover {
+    background:rgba(77,166,255,.32);
+    color:#fff;
+    box-shadow:0 3px 0 var(--theme-dark),0 0 7px rgba(77,166,255,.65),0 0 15px rgba(77,166,255,.4);
 }
 .lens-select {
     width:100%;
@@ -640,7 +690,7 @@ button.active {
     .scene-label {
         top:13px;
         left:12px;
-        font-size:9px
+        font-size:16px
     }
 }
   </style>
@@ -673,14 +723,17 @@ button.active {
    <canvas height="500" id="scene" width="1000">
    </canvas>
    <div class="scene-label">
-    SIDE VIEW
+    Concave Lens
    </div>
    <div class="view-switch">
     <button class="active" id="raysButton" onclick="setRays()">
-     Rays: ON
+     Rays
     </button>
-    <button id="labelsButton" onclick="toggleLabels()">
-     Labels: ON
+    <button class="active" id="labelsButton" onclick="toggleLabels()">
+     Labels
+    </button>
+    <button class="active" id="distancesButton" onclick="toggleDistances()">
+     Distances
     </button>
    </div>
   </div>
@@ -696,20 +749,21 @@ button.active {
      </button>
     </div>
     <div class="controls">
-     <div class="parameter-row">
-      <span class="symbol" style="font-size:16px">
-       Type
-      </span>
-      <select class="lens-select" id="lensType" onchange="update()">
-       <option value="converging">
-        Converging
-       </option>
-       <option value="diverging">
-        Diverging
-       </option>
-      </select>
-      <span>
-      </span>
+     <div class="mode-selectors">
+      <div class="mode-selector">
+       <span class="mode-selector-label">Shape</span>
+       <div class="selector-toggles">
+        <button type="button" class="active" id="concaveShapeButton" onclick="setShape('concave')">Concave</button>
+        <button type="button" id="convexShapeButton" onclick="setShape('convex')">Convex</button>
+       </div>
+      </div>
+      <div class="mode-selector">
+       <span class="mode-selector-label">Element</span>
+       <div class="selector-toggles">
+        <button type="button" class="active" id="lensModeButton" onclick="setElementType('lens')">Lens</button>
+        <button type="button" id="mirrorModeButton" onclick="setElementType('mirror')">Mirror</button>
+       </div>
+      </div>
      </div>
      <div class="parameter-row">
       <span class="symbol">
@@ -827,9 +881,8 @@ button.active {
      </div>
     </section>
     <div class="actions">
-     <button onclick="resetParameters()">
-      Reset
-     </button>
+     <button onclick="resetParameters()">Reset</button>
+     <button onclick="centerView()">Center View</button>
     </div>
    </div>
   </div>
@@ -855,13 +908,13 @@ button.active {
   </div>
   <script>
    const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
-let showRays=true,showText=true,viewZoom=1,viewOffset=0,dragging=false,lastPointerX=0;
+let showRays=true,showText=true,showDistances=true,viewZoom=1,viewOffset=0,dragging=false,lastPointerX=0;
 const ids=['radius','diameter','index','objectDistance','objectHeight'];
 const defaults= {
     radius:15,diameter:12,index:1.5,objectDistance:30,objectHeight:6
 }
 ;
-const defaultLensType='converging';
+let elementType='lens',shapeType='concave';
 function params() {
     return Object.fromEntries(ids.map(id=>[id,Number(document.getElementById(id).value)]))
 }
@@ -869,12 +922,16 @@ function fmt(v) {
     return Number.isFinite(v)?v.toFixed(2):'∞'
 }
 function update() {
-    const p=params(),lensType=document.getElementById('lensType').value,f=(lensType==='diverging'?-1:1)*p.radius/(2*(p.index-1)),do_=p.objectDistance;
+    const p=params(),lensType=elementType==='mirror'?(shapeType==='concave'?'mirror-concave':'mirror-convex'):(shapeType==='concave'?'converging':'diverging'),mirrorType=shapeType;
+    const isMirror=elementType==='mirror';
+    const f=isMirror?(mirrorType==='concave'?1:-1)*p.radius/2:(shapeType==='concave'?1:-1)*p.radius/(2*(p.index-1));
+    const do_=p.objectDistance;
     const denom=1/f-1/do_,di=Math.abs(denom)<1e-9?Infinity:1/denom;
     const m=Number.isFinite(di)?-di/do_:Infinity,hi=m*p.objectHeight;
+    document.getElementById('index').disabled=isMirror;
     document.getElementById('radiusVal').textContent=p.radius+' cm';
     document.getElementById('diameterVal').textContent=p.diameter.toFixed(1)+' cm';
-    document.getElementById('indexVal').textContent=p.index.toFixed(2);
+    document.getElementById('indexVal').textContent=isMirror?'N/A':p.index.toFixed(2);
     document.getElementById('objectDistanceVal').textContent=do_+' cm';
     document.getElementById('objectHeightVal').textContent=p.objectHeight.toFixed(1)+' cm';
     document.getElementById('focalValue').textContent=fmt(f)+' cm';
@@ -883,9 +940,9 @@ function update() {
     document.getElementById('imageHeightValue').textContent=Number.isFinite(hi)?(hi<0?'−':'')+Math.abs(hi).toFixed(2)+' cm':'∞';
     document.getElementById('orientationValue').textContent=!Number.isFinite(m)?'At infinity':m<0?'Inverted':'Upright';
     document.getElementById('imageTypeValue').textContent=!Number.isFinite(di)?'At infinity':di>0?'Real':'Virtual';
-    draw(p,f,di,hi,lensType);
+    draw(p,f,di,hi,lensType,mirrorType);
 }
-function draw(p,f,di,hi,lensType) {
+function draw(p,f,di,hi,lensType,mirrorType) {
     const w=canvas.width,h=canvas.height,cx=500+viewOffset,cy=260,scale=10*viewZoom;
     ctx.clearRect(0,0,w,h);
     const bg=ctx.createLinearGradient(0,0,0,h);
@@ -928,6 +985,53 @@ function draw(p,f,di,hi,lensType) {
     ctx.shadowColor='rgba(255,255,255,.9)';
     ctx.shadowBlur=14;
     ctx.beginPath();
+    if(elementType==='mirror') {
+        const sag=34*viewZoom*(mirrorType==='concave'?1:-1);
+
+        // Solid section: the finite physical mirror.
+        ctx.moveTo(cx,top);
+        ctx.quadraticCurveTo(cx+sag,cy,cx,bottom);
+        ctx.strokeStyle='#d9eaff';
+        ctx.lineWidth=5;
+        ctx.stroke();
+
+        // Continue the same mirror curve just beyond its two physical edges.
+        // These short dashed extensions are geometric guides, not reflective surface.
+        const extension=30*viewZoom;
+        const halfHeight=(bottom-top)/2;
+        const curveX=y=>cx+sag*(1-Math.pow((y-cy)/halfHeight,2));
+        ctx.beginPath();
+        ctx.setLineDash([6,6]);
+
+        // Upper edge: follow the existing curve outward and upward.
+        for(let i=0;i<=16;i++) {
+            const y=top-extension+(extension*i/16);
+            const x=curveX(y);
+            if(i===0)ctx.moveTo(x,y);
+            else ctx.lineTo(x,y);
+        }
+
+        // Lower edge: follow the existing curve outward and downward.
+        for(let i=0;i<=16;i++) {
+            const y=bottom+(extension*i/16);
+            const x=curveX(y);
+            if(i===0)ctx.moveTo(x,y);
+            else ctx.lineTo(x,y);
+        }
+
+        ctx.strokeStyle='rgba(217,234,255,.65)';
+        ctx.lineWidth=2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Subtle vertical reference through the centre of the mirror.
+        ctx.beginPath();
+        ctx.moveTo(cx,top);
+        ctx.lineTo(cx,bottom);
+        ctx.strokeStyle='rgba(139,200,255,.25)';
+        ctx.lineWidth=1;
+        ctx.stroke();
+    } else {
     if(lensType==='converging') {
         ctx.moveTo(cx,top);
         ctx.bezierCurveTo(cx-31*viewZoom,top+28*viewZoom,cx-31*viewZoom,bottom-28*viewZoom,cx,bottom);
@@ -942,8 +1046,9 @@ function draw(p,f,di,hi,lensType) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    }
     ctx.shadowBlur=0;
-    const objX=X(-p.objectDistance),objY=Y(p.objectHeight),imgX=Number.isFinite(di)?X(di):965,imgY=Number.isFinite(hi)?Y(hi):cy;
+    const objX=X(-p.objectDistance),objY=Y(p.objectHeight),imgX=Number.isFinite(di)?X(elementType==='mirror'?-di:di):965,imgY=Number.isFinite(hi)?Y(hi):cy;
     function arrow(x,y,color,label) {
         ctx.strokeStyle=color;
         ctx.fillStyle=color;
@@ -963,19 +1068,27 @@ function draw(p,f,di,hi,lensType) {
             ctx.fillText(label,x-35,y+(y<cy?-14:24))
         }
     }
-    arrow(objX,objY,'#ffc76c','Object');
+    arrow(objX,objY,'#4da6ff','Object');
     if(Number.isFinite(di)&&Math.abs(imgX)<3000&&Math.abs(imgY)<3000)arrow(imgX,imgY,'#ff8b8b','Image');
-    const F=X(f),Fm=X(-f);
+    const F=X(elementType==='mirror'?-f:f),Fm=X(elementType==='mirror'?f:-f);
     ctx.fillStyle='#8bc8ff';
     ctx.beginPath();
     ctx.arc(F,cy,4,0,Math.PI*2);
     ctx.arc(Fm,cy,4,0,Math.PI*2);
+    if(elementType==='mirror') {
+        const curvatureX=X(mirrorType==='convex'?2*f:-2*f);
+        ctx.arc(curvatureX,cy,4,0,Math.PI*2);
+    }
     ctx.fill();
     if(showText) {
         ctx.font='16px Orbitron';
         ctx.fillStyle='#8bc8ff';
         ctx.fillText('F',F-5,cy+23);
         ctx.fillText('F',Fm-5,cy+23);
+        if(elementType==='mirror') {
+            const curvatureX=X(mirrorType==='convex'?2*f:-2*f);
+            ctx.fillText('R',curvatureX-5,cy-14);
+        }
         ctx.beginPath();
         ctx.arc(cx,cy,3.5,0,Math.PI*2);
         ctx.fillStyle='#000000';
@@ -983,10 +1096,114 @@ function draw(p,f,di,hi,lensType) {
         ctx.strokeStyle='#ffffff';
         ctx.lineWidth=1;
         ctx.stroke();
-        ctx.fillStyle='#000000';
+        ctx.fillStyle=elementType==='mirror'?'#ffffff':'#000000';
         ctx.fillText('O',cx-5,cy+22)
     }
-    if(showRays) {
+    // The Distances toggle controls both measurement lines and their labels.
+    if(showDistances) {
+        function distanceBar(x1,x2,y,label) {
+            const left=Math.min(x1,x2);
+            const right=Math.max(x1,x2);
+            if(right-left<8)return;
+            ctx.save();
+            ctx.strokeStyle='rgba(139,200,255,.9)';
+            ctx.fillStyle='#d5eaff';
+            ctx.lineWidth=1.5;
+            ctx.beginPath();
+            ctx.moveTo(left,y);
+            ctx.lineTo(right,y);
+            ctx.moveTo(left,y-5);
+            ctx.lineTo(left,y+5);
+            ctx.moveTo(right,y-5);
+            ctx.lineTo(right,y+5);
+            ctx.stroke();
+            ctx.font='19px Orbitron';
+            ctx.textAlign='center';
+            ctx.textBaseline='bottom';
+            ctx.fillText(label,(left+right)/2,y-9);
+            ctx.restore();
+        }
+        distanceBar(cx,F,385,'f');
+        distanceBar(cx,Fm,385,'f');
+        distanceBar(objX,cx,440,'dₒ');
+        if(Number.isFinite(di))distanceBar(cx,imgX,475,'dᵢ');
+    }
+    if(showRays && elementType==='mirror') {
+        const ray=(pts,color,dashed=false)=>{
+            ctx.beginPath();
+            ctx.strokeStyle=color;
+            ctx.lineWidth=2;
+            ctx.shadowColor=color;
+            ctx.shadowBlur=6;
+            ctx.setLineDash(dashed ? [5,11] : []);
+            ctx.moveTo(pts[0][0],pts[0][1]);
+            for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.shadowBlur=0;
+            const a=pts[pts.length-2],b=pts[pts.length-1];
+            const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+            const size=8;
+            ctx.beginPath();
+            ctx.moveTo(b[0],b[1]);
+            ctx.lineTo(b[0]-size*Math.cos(angle-Math.PI/6),b[1]-size*Math.sin(angle-Math.PI/6));
+            ctx.moveTo(b[0],b[1]);
+            ctx.lineTo(b[0]-size*Math.cos(angle+Math.PI/6),b[1]-size*Math.sin(angle+Math.PI/6));
+            ctx.strokeStyle=color;
+            ctx.lineWidth=2;
+            ctx.stroke();
+        };
+        const focalX=X(-f);
+        const centreX=X(-2*f);
+        const mirrorX=cx;
+        const rayEndX=24;
+        const virtualImage=Number.isFinite(di)&&di<0;
+
+        // 1. The focal construction ray meets the bottom tip of the mirror,
+        // then the reflected segment connects to the image tip.
+        const mirrorBottom=[mirrorX,bottom];
+        ray([[objX,objY],mirrorBottom],'#4da6ff');
+        if(Number.isFinite(imgX)&&Number.isFinite(imgY)) {
+            ray([mirrorBottom,[imgX,imgY]],'#ff4d4d',mirrorType==='convex');
+        } else {
+            const bottomSlope=(bottom-cy)/(mirrorX-objX);
+            const reflectedEndY=bottom+bottomSlope*(rayEndX-mirrorX);
+            ray([mirrorBottom,[rayEndX,reflectedEndY]],'#ff4d4d');
+        }
+
+        // 2. The second ray meets the upper tip of the mirror and is drawn to the image tip.
+        const mirrorTip=[mirrorX,top];
+        ray([[objX,objY],mirrorTip],'#4da6ff');
+        if(Number.isFinite(imgX)&&Number.isFinite(imgY)) {
+            ray([mirrorTip,[imgX,imgY]],'#ff4d4d',mirrorType==='convex');
+        } else {
+            const mirrorTipSlope=(top-cy)/(mirrorX-objX);
+            const reflectedEndY=top+mirrorTipSlope*(rayEndX-mirrorX);
+            ray([mirrorTip,[rayEndX,reflectedEndY]],'#ff4d4d');
+        }
+
+        // 3. Show the centre-of-curvature ray only when the object is
+        // at or beyond the centre of curvature (object distance >= R).
+        if(p.objectDistance>=p.radius) {
+            const centreHitY=objY+(cy-objY)*(mirrorX-objX)/(centreX-objX);
+            if(Number.isFinite(imgX)&&Number.isFinite(imgY)) {
+                ray([[objX,objY],[imgX,imgY]],'#4da6ff');
+                ray([[imgX,imgY],[mirrorX,centreHitY]],'#ff4d4d',mirrorType==='convex');
+                // A ray aimed through the centre of curvature reflects back along its incident path.
+                ray([[mirrorX,centreHitY],[imgX,imgY]],'#ff4d4d',mirrorType==='convex');
+            } else {
+                ray([[objX,objY],[mirrorX,centreHitY]],'#4da6ff');
+                ray([[mirrorX,centreHitY],[objX,objY]],'#ff4d4d',mirrorType==='convex');
+            }
+        }
+
+        // Keep the physical mirror rays solid. The old extension block used
+        // obsolete parallel-ray variables and could draw invalid overlapping paths.
+        // Virtual-image extensions can be added separately once each reflected
+        // ray is represented by its correct outgoing direction.
+    }
+
+if(showRays && elementType!=='mirror') {
         const ray=(pts,color)=> {
             ctx.beginPath();
             ctx.strokeStyle=color;
@@ -996,46 +1213,51 @@ function draw(p,f,di,hi,lensType) {
             ctx.moveTo(pts[0][0],pts[0][1]);
             for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
             ctx.stroke();
-            ctx.shadowBlur=0
+            ctx.shadowBlur=0;
+            const a=pts[pts.length-2],b=pts[pts.length-1];
+            const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+            const size=8;
+            ctx.beginPath();
+            ctx.moveTo(b[0],b[1]);
+            ctx.lineTo(b[0]-size*Math.cos(angle-Math.PI/6),b[1]-size*Math.sin(angle-Math.PI/6));
+            ctx.moveTo(b[0],b[1]);
+            ctx.lineTo(b[0]-size*Math.cos(angle+Math.PI/6),b[1]-size*Math.sin(angle+Math.PI/6));
+            ctx.strokeStyle=color;
+            ctx.lineWidth=2;
+            ctx.stroke();
         }
         ;
         // Trace two marginal rays from the object tip to the upper and lower edges of the lens.
         // At the thin lens, the outgoing slope changes by -y/f (paraxial thin-lens model).
         const objectTip=[objX,objY];
         const edgeYs=[p.diameter/2,-p.diameter/2];
-        const rayColors=['#4da6ff','#4da6ff'];
-        edgeYs.forEach((edgeY,i)=> {
-            const hitX=cx,hitY=cy-edgeY*scale;
-   const incidentSlope=(edgeY-p.objectHeight)/p.objectDistance;
-   const outgoingSlope=incidentSlope-edgeY/f;
-   const endX=Math.max(cx+40,w-35);
-   const endY=hitY-outgoingSlope*(endX-cx);
-   ray([objectTip,[hitX,hitY],[endX,endY]],rayColors[i]);
-        }
-        );
+        edgeYs.forEach(edgeY=> {
+            const hitX=cx;
+            const hitY=cy-edgeY*scale;
+            const incidentSlope=(edgeY-p.objectHeight)/p.objectDistance;
+            const outgoingSlope=incidentSlope-edgeY/f;
+            const endX=w+100;
+            const endY=hitY-outgoingSlope*(endX-cx);
+
+            // Incident segment: blue, ending at the lens surface.
+            ray([objectTip,[hitX,hitY]],'#4da6ff');
+
+            // Refracted segment is a physical ray, so it stays solid.
+            ray([[hitX,hitY],[endX,endY]],'#ff4d4d');
+        });
         // The central principal ray passes through the optical centre without changing direction.
         const centralSlope=(cy-objY)/(cx-objX);
-        const centralEndX=Math.max(cx+40,w-35);
-        const centralEndY=cy-centralSlope*(centralEndX-cx);
-        if(Number.isFinite(di)&&di>0) {
-            // For a real image, terminate the central ray exactly at the image tip.
-            ray([objectTip,[cx,cy],[imgX,imgY]],'#4da6ff');
-        }
-        else {
-            ray([objectTip,[cx,cy],[centralEndX,centralEndY]],'#4da6ff');
-            if(Number.isFinite(di)&&di<0) {
-                // For a virtual image, show the backward extension through the virtual image tip.
-                ctx.save();
-                ctx.setLineDash([6,6]);
-                ray([[imgX,imgY],[cx,cy]],'#8bc8ff');
-                ctx.restore();
-            }
-        }
+        const centralEndX=w+100;
+        const centralEndY=cy+centralSlope*(centralEndX-cx);
+        // The central ray passes straight through the optical centre and
+        // continues beyond the image, just like the other physical outgoing rays.
+        ray([objectTip,[cx,cy]],'#4da6ff');
+        ray([[cx,cy],[centralEndX,centralEndY]],'#ff4d4d');
         if(Number.isFinite(di)&&di<0) {
             // Back-project the diverging rays to show where their virtual extensions meet.
             ctx.save();
             ctx.setLineDash([6,6]);
-            ctx.strokeStyle='rgba(255,139,139,.75)';
+            ctx.strokeStyle='rgba(255,77,77,.75)';
             ctx.lineWidth=1.5;
             edgeYs.forEach(edgeY=> {
                 const hitY=cy-edgeY*scale;
@@ -1051,19 +1273,75 @@ function draw(p,f,di,hi,lensType) {
 }
 function setRays() {
     showRays=!showRays;
-    document.getElementById('raysButton').textContent='Principal Rays: '+(showRays?'ON':'OFF');
+    document.getElementById('raysButton').textContent='Rays';
     document.getElementById('raysButton').classList.toggle('active',showRays);
     update()
 }
 function toggleLabels() {
     showText=!showText;
-    document.getElementById('labelsButton').textContent='Labels: '+(showText?'ON':'OFF');
+    document.getElementById('labelsButton').textContent='Labels';
     document.getElementById('labelsButton').classList.toggle('active',showText);
     update()
 }
+function toggleDistances() {
+    showDistances=!showDistances;
+    document.getElementById('distancesButton').textContent='Distances';
+    document.getElementById('distancesButton').classList.toggle('active',showDistances);
+    update()
+}
+function syncTypeButtons() {
+    document.getElementById('lensModeButton').classList.toggle('active',elementType==='lens');
+    document.getElementById('mirrorModeButton').classList.toggle('active',elementType==='mirror');
+    document.getElementById('concaveShapeButton').classList.toggle('active',shapeType==='concave');
+    document.getElementById('convexShapeButton').classList.toggle('active',shapeType==='convex');
+    document.getElementById('index').disabled=elementType==='mirror';
+    document.getElementById('indexVal').textContent=elementType==='mirror'?'N/A':params().index.toFixed(2);
+    const elementName=elementType==='lens'?'Lens':'Mirror';
+    const shapeName=shapeType==='concave'?'Concave':'Convex';
+    document.querySelector('.scene-label').textContent=shapeName+' '+elementName;
+}
+function setElementType(type) {
+    elementType=type;
+    syncTypeButtons();
+    syncTypeButtons();
+update();
+}
+function setShape(shape) {
+    shapeType=shape;
+    syncTypeButtons();
+    update();
+}
+function centerView() {
+    const p=params();
+    const isMirror=elementType==='mirror';
+    const f=isMirror?(shapeType==='concave'?1:-1)*p.radius/2:(shapeType==='concave'?1:-1)*p.radius/(2*(p.index-1));
+    const denominator=1/f-1/p.objectDistance;
+    const di=Math.abs(denominator)<1e-9?Infinity:1/denominator;
+    const magnification=Number.isFinite(di)?-di/p.objectDistance:Infinity;
+    const imageHeight=magnification*p.objectHeight;
+
+    // Horizontal positions in centimetres relative to the optical element.
+    const objectX=-p.objectDistance;
+    const imageX=Number.isFinite(di)?(isMirror?-di:di):null;
+    const horizontalPoints=[objectX,0];
+    if(imageX!==null)horizontalPoints.push(imageX);
+    const minX=Math.min(...horizontalPoints);
+    const maxX=Math.max(...horizontalPoints);
+
+    // Include the object, image, and element aperture in the vertical fit.
+    const verticalExtent=Math.max(p.objectHeight,p.diameter/2,Number.isFinite(imageHeight)?Math.abs(imageHeight):0,1);
+    const horizontalSpan=Math.max(maxX-minX,10);
+    const fitScale=Math.min(880/horizontalSpan,420/(2*verticalExtent));
+    viewZoom=Math.max(0.1,Math.min(5,fitScale/10));
+    const scale=10*viewZoom;
+    viewOffset=-(minX+maxX)/2*scale;
+    update();
+}
 function resetParameters() {
     for(const id of ids)document.getElementById(id).value=defaults[id];
-    document.getElementById('lensType').value=defaultLensType;
+    elementType='lens';
+    shapeType='concave';
+    syncTypeButtons();
     update()
 }
 function showInfo(which) {
