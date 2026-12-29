@@ -134,6 +134,26 @@
       transform: translateX(-50%);
     }
 
+    .target-score {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      z-index: 5;
+      display: none;
+      transform: translateX(-50%);
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: rgba(225, 237, 250, 0.82);
+      font: 500 17px 'Exo 2', sans-serif;
+      letter-spacing: 1px;
+      text-shadow: 0 0 5px rgba(160, 200, 235, 0.2);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .target-score.visible { display: block; }
+
     .model-controls {
       position: absolute;
       top: 10px;
@@ -784,6 +804,7 @@
         <div class="wind-indicator-reading" id="windIndicatorReading">CALM · 0.0 m/s</div>
       </div>
     </div>
+    <div class="target-score" id="targetScore">TARGETS HIT: 0</div>
     <canvas id="scene" width="1000" height="500"></canvas>
     <div class="math-overlay" id="mathOverlay" aria-live="polite">
       <div class="math-title">INITIAL VELOCITY COMPONENTS</div>
@@ -803,7 +824,7 @@
       <div class="controls" id="normalParameters">
         <div class="control parameter-row"><span class="symbol wind-symbol">x<sub>0</sub></span><input id="x0" type="range" min="-50" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="xLabel">0 m</span></div>
         <div class="control parameter-row"><span class="symbol wind-symbol">y<sub>0</sub></span><input id="y0" type="range" min="0" max="50" step="1" value="0" oninput="updateParameters()"><span class="parameter-value" id="yLabel">0 m</span></div>
-        <div class="control parameter-row"><span class="symbol wind-symbol">v<sub>0</sub></span><input id="speed" type="range" min="5" max="100" step="1" value="35" oninput="updateParameters()"><span class="parameter-value" id="speedLabel">35 m/s</span></div>
+        <div class="control parameter-row"><span class="symbol wind-symbol">v<sub>0</sub></span><input id="speed" type="range" min="5" max="60" step="1" value="35" oninput="updateParameters()"><span class="parameter-value" id="speedLabel">35 m/s</span></div>
         <div class="control parameter-row"><span class="symbol">θ</span><input id="angle" type="range" min="0" max="90" step="1" value="45" oninput="updateParameters()"><span class="parameter-value" id="angleLabel">45°</span></div>
         <div class="control parameter-row"><span class="symbol">g</span><input id="gravity" type="range" min="1" max="20" step="0.01" value="9.81" oninput="updateParameters()"><span class="parameter-value" id="gravityLabel">9.81 m/s²</span></div>
         <div class="control parameter-row"><span class="symbol">s</span><input id="rate" type="range" min="0.25" max="3" step="0.05" value="1" oninput="updateParameters()"><span class="parameter-value" id="rateLabel">1.0×</span></div>
@@ -976,6 +997,13 @@
     let landed = false;
     let hasLaunched = false;
     let impactTime = 0;
+    let targetScore = 0;
+    let target = null;
+    let targetHitFlashUntil = 0;
+    let targetHitAt = 0;
+    let targetTransitionSwitched = false;
+    let airborneHit = false;
+    let airborneImpact = null;
     let zoom = 1;
     let autoFitOnLaunch = false;
     // Interactive viewport controls: wheel zoom and pointer-drag panning.
@@ -1009,7 +1037,7 @@
       params.gravity = Number(document.getElementById("gravity").value);
       params.x0 = Number(document.getElementById("x0").value);
       params.y0 = Number(document.getElementById("y0").value);
-      params.rate = Number(document.getElementById("rate").value);
+      params.rate = Number(document.getElementById("rate").value) * 3;
       params.mass = Number(document.getElementById("mass").value);
       params.diameter = Number(document.getElementById("diameter").value);
       params.dragCoefficient = Number(document.getElementById("dragCoefficient").value);
@@ -1183,7 +1211,7 @@
       document.getElementById("gravityLabel").textContent = params.gravity.toFixed(2) + " m/s²";
       document.getElementById("xLabel").textContent = params.x0 + " m";
       document.getElementById("yLabel").textContent = params.y0 + " m";
-      document.getElementById("rateLabel").textContent = params.rate.toFixed(2) + "×";
+      document.getElementById("rateLabel").textContent = (params.rate / 3).toFixed(2) + "×";
       document.getElementById("massLabel").textContent = params.mass.toFixed(3) + " kg";
       document.getElementById("diameterLabel").textContent = params.diameter.toFixed(3) + " m";
       document.getElementById("dragCoefficientLabel").textContent = params.dragCoefficient.toFixed(2);
@@ -1265,28 +1293,17 @@
 
 
     function setView(nextView) {
-      // Returning to Coordinate View restores the default framing rather than
-      // carrying over any pan or zoom from the interactive Field View.
-      if (nextView === "plain") {
-        zoom = 1;
-        cameraZoom = 1;
-        cameraOffsetX = 0;
-        cameraOffsetY = 0;
-      }
+      // Keep the shared zoom and the Coordinate View display toggles when
+      // switching between the two representations of the same simulation.
       view = nextView;
+      if (view === "real" && !target) randomizeTarget();
+      updateTargetScore();
       document.getElementById("plainButton").classList.toggle("active", view === "plain");
       document.getElementById("realButton").classList.toggle("active", view === "real");
       document.getElementById("sceneLabel").textContent =
         view === "plain" ? "COORDINATE VIEW" : "FIELD VIEW";
       document.getElementById("componentsToggle").style.display = view === "plain" ? "block" : "none";
       document.getElementById("forcesToggle").style.display = view === "plain" ? "block" : "none";
-      if (view !== "plain") {
-        document.getElementById("forcesToggle").classList.remove("active");
-        document.getElementById("forcesToggle").textContent = "FORCES: OFF";
-        document.getElementById("mathOverlay").classList.remove("visible");
-        document.getElementById("componentsToggle").classList.remove("active");
-        document.getElementById("componentsToggle").textContent = "COMPONENTS: OFF";
-      }
       draw();
     }
 
@@ -1308,6 +1325,8 @@
     }
 
     function resetSimulation() {
+      airborneHit = false;
+      airborneImpact = null;
       autoFitOnLaunch = false;
       elapsed = 0;
       running = false;
@@ -1400,11 +1419,12 @@
       const r = getResults();
       const left = 65, top = 48, width = 880, height = 370;
       const plotAspect = width / height;
-      // Establish a base frame that fits the complete trajectory, then apply
-      // the user's zoom factor to that frame. This keeps zoom effective even
-      // when the trajectory itself is wider than the default view.
-      const requiredYMax = Math.max(r.maxHeight * 1.18, 12);
-      const fittedXSpan = Math.max(110, r.range + 30, requiredYMax * plotAspect);
+      // Keep the camera frame stable while launch angle changes. The bounds
+      // are based on the maximum ideal trajectory for the current speed and
+      // gravity, rather than the instantaneous angle-dependent trajectory.
+      // Fixed 200 m horizontal viewing span. Parameter changes affect the
+      // trajectory only; the user can zoom manually when a longer view is needed.
+      const fittedXSpan = 200 / 0.86;
       const xSpan = fittedXSpan / zoom;
       const xMin = params.x0 - xSpan * 0.14;
       const xMax = xMin + xSpan;
@@ -1561,7 +1581,7 @@
 
       // Arrow color encodes the selected initial speed and stays consistent
       // throughout the flight: green at low speed, orange midrange, red high.
-      const speedFraction = Math.max(0, Math.min(1, (params.speed - 5) / (100 - 5)));
+      const speedFraction = Math.max(0, Math.min(1, (params.speed - 5) / (60 - 5)));
       const colorStops = [
         { t: 0, color: [85, 255, 136] },
         { t: 0.5, color: [255, 159, 67] },
@@ -1919,17 +1939,239 @@
       ctx.restore();
     }
 
+    function updateTargetScore() {
+      const scoreDisplay = document.getElementById("targetScore");
+      scoreDisplay.textContent = String(targetScore);
+      scoreDisplay.classList.toggle("visible", view === "real");
+    }
+
+    function randomizeTarget() {
+      const r = getResults();
+      const expectedRange = Math.max(25, Math.abs(r.range));
+      const xDirection = r.range < 0 ? -1 : 1;
+      // Spawn targets uniformly at random anywhere within the 0–200 m field.
+      const distance = Math.random() * 200;
+      // Place targets relative to the world origin, not the tank's x0.
+      // The target remains within 200 m of x = 0 even if the tank is moved.
+      const targetX = xDirection * distance;
+
+      if (targetScore < 3) {
+        target = { x: targetX, y: 0, radius: 1.8, elevated: false };
+      } else {
+        // Elevated targets should occupy the upper portion of the projectile's
+        // reachable height, rather than appearing close to the ground.
+        // Keep airborne targets within the 6–100 m altitude band.
+        const maxTargetHeight = 100;
+        const minTargetHeight = 6;
+        const targetY = minTargetHeight + Math.random() * (maxTargetHeight - minTargetHeight);
+        target = { x: targetX, y: targetY, radius: 1.8, elevated: true };
+      }
+    }
+
+    function distanceToTargetSegment(first, second, point) {
+      const dx = second.x - first.x;
+      const dy = second.y - first.y;
+      const lengthSquared = dx * dx + dy * dy;
+      const fraction = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+        ((point.x - first.x) * dx + (point.y - first.y) * dy) / lengthSquared
+      ));
+      const closestX = first.x + fraction * dx;
+      const closestY = first.y + fraction * dy;
+      return Math.hypot(point.x - closestX, point.y - closestY);
+    }
+
+    function checkTargetHit(previousTime, currentTime) {
+      if (!target || !target.elevated || view !== "real" || !running || currentTime <= previousTime) return;
+      const first = positionAt(previousTime);
+      const second = positionAt(currentTime);
+      const hitRadius = target.hitRadius || target.radius;
+      if (!targetHitAt && distanceToTargetSegment(first, second, target) <= hitRadius) {
+        const dx = second.x - first.x;
+        const dy = second.y - first.y;
+        const lengthSquared = dx * dx + dy * dy;
+
+        // Find the first point where the projectile enters the target's hit
+        // radius, rather than the point of closest approach to its centre.
+        // This makes the projectile visibly stop at first contact.
+        const offsetX = first.x - target.x;
+        const offsetY = first.y - target.y;
+        const b = 2 * (offsetX * dx + offsetY * dy);
+        const c = offsetX * offsetX + offsetY * offsetY - hitRadius * hitRadius;
+        const discriminant = b * b - 4 * lengthSquared * c;
+        let fraction = 0;
+        if (lengthSquared > 0 && discriminant >= 0) {
+          const entryFraction = (-b - Math.sqrt(discriminant)) / (2 * lengthSquared);
+          const exitFraction = (-b + Math.sqrt(discriminant)) / (2 * lengthSquared);
+          fraction = entryFraction >= 0 && entryFraction <= 1
+            ? entryFraction
+            : Math.max(0, Math.min(1, exitFraction));
+        }
+        const hitTime = previousTime + (currentTime - previousTime) * fraction;
+
+        // Stop the projectile at the point where it intersects an airborne target.
+        if (target.elevated) {
+          elapsed = 0;
+          running = false;
+          landed = false;
+          hasLaunched = false;
+          airborneHit = true;
+          airborneImpact = { x: target.x, y: target.y };
+          impactTime = performance.now();
+          updateRunButton();
+          updateReadouts();
+        }
+
+        targetScore += 1;
+        targetHitAt = performance.now();
+        targetTransitionSwitched = false;
+        updateTargetScore();
+      }
+    }
+
+    function checkGroundTargetHit(landingPosition, now) {
+      if (!target || target.elevated || view !== "real" || targetHitAt) return;
+
+      const hitRadius = target.hitRadius || target.radius;
+      if (Math.abs(landingPosition.x - target.x) <= hitRadius) {
+        targetScore += 1;
+        targetHitAt = now;
+        targetTransitionSwitched = false;
+        elapsed = 0;
+        running = false;
+        hasLaunched = false;
+        updateTargetScore();
+        updateRunButton();
+        updateReadouts();
+      }
+    }
+
+    function drawTarget(mapX, mapY, ground) {
+      if (!target) randomizeTarget();
+
+      // Hold the successful target briefly, fade it away, move it, then fade
+      // the next target in. This gives the player clear visual confirmation.
+      let targetOpacity = 1;
+      if (targetHitAt) {
+        const transitionAge = performance.now() - targetHitAt;
+        if (transitionAge < 300) {
+          targetOpacity = 1;
+        } else if (transitionAge < 750) {
+          targetOpacity = 1 - (transitionAge - 300) / 450;
+        } else if (transitionAge < 1250) {
+          if (!targetTransitionSwitched) {
+            randomizeTarget();
+            targetTransitionSwitched = true;
+          }
+          targetOpacity = (transitionAge - 750) / 500;
+        } else {
+          targetHitAt = 0;
+          targetTransitionSwitched = false;
+          targetOpacity = 1;
+        }
+      }
+
+      const x = mapX(target.x);
+      const elevated = target.elevated;
+      const y = elevated ? mapY(target.y) : ground - 3;
+      const pixelsPerMeter = Math.abs(mapX(target.x + 1) - mapX(target.x));
+      const radius = Math.max(1, pixelsPerMeter * target.radius);
+      // Keep the bullseye proportional to the world scale. The collision
+      // radius is derived from the visible outer orange ring, not its centre.
+      const ringRadius = Math.max(6, radius * 1.8);
+      // Match collision detection to the visible outer edge of each target.
+      // Ground bullseyes were doubled in size, so their hitbox must double too.
+      const outerRadiusWorld = ringRadius * (elevated ? 1 : 3.10) / Math.max(pixelsPerMeter, 0.001);
+      target.hitRadius = outerRadiusWorld;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, targetOpacity));
+      ctx.shadowColor = elevated ? "#ffca62" : "rgba(255,202,98,0.45)";
+      ctx.shadowBlur = elevated ? 9 : 5;
+      ctx.strokeStyle = elevated ? "rgba(255,202,98,0.9)" : "rgba(255,202,98,0.72)";
+      ctx.lineWidth = elevated ? 2.5 : 2;
+
+      if (elevated) {
+        // The target is a vertical plate turned toward the tank (to the left),
+        // so it appears foreshortened from this side-on field view.
+        const faceWidth = ringRadius * 0.38;
+        ctx.beginPath();
+        ctx.ellipse(x, y, faceWidth, ringRadius, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.shadowBlur = 3;
+        ctx.strokeStyle = "rgba(255,255,255,0.8)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y, faceWidth * 0.62, ringRadius * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff8b78";
+        ctx.beginPath();
+        ctx.ellipse(x, y, Math.max(2, faceWidth * 0.2), Math.max(3, ringRadius * 0.2), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // A small side edge reinforces that the face is turned toward the tank.
+        ctx.strokeStyle = "rgba(255,202,98,0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + faceWidth, y - ringRadius * 0.82);
+        ctx.lineTo(x + faceWidth, y + ringRadius * 0.82);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255,202,98,0.42)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(x, y + ringRadius);
+        ctx.lineTo(x, ground - 3);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Ground targets are flattened into the ground plane, like an impact ring.
+        const rx = ringRadius * 3.10;
+        const ry = Math.max(8, ringRadius * 0.56);
+
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.shadowBlur = 2;
+        ctx.strokeStyle = "rgba(255,255,255,0.58)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255,139,120,0.85)";
+        ctx.beginPath();
+        ctx.ellipse(x, y, Math.max(3, rx * 0.2), Math.max(1.5, ry * 0.2), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Show the horizontal distance only for ground targets.
+      if (!elevated) {
+        const targetDistance = Math.round(Math.abs(target.x - params.x0));
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(235, 242, 250, 0.82)";
+        ctx.font = "600 12px 'Exo 2', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(`${targetDistance}m`, x, y + Math.max(4, ringRadius * 0.28) + 7);
+      }
+      ctx.restore();
+    }
+
     function drawRealistic() {
       const r = getResults();
       const left = 40, right = 965, top = 42, ground = 420;
       const plotAspect = (right - left) / (ground - top);
-      // Use the same complete-trajectory framing rule as Coordinate View.
-      // Apply the shared zoom factor to both axes so switching views keeps
-      // the launch and landing positions in the same relative locations.
-      const requiredYMax = Math.max(r.maxHeight * 1.18, 12);
-      const fittedXSpan = Math.max(110, r.range + 30, requiredYMax * plotAspect);
-      // Give Field View a touch more breathing room to match Coordinate View.
-      const targetXSpan = fittedXSpan / (zoom / 1.06);
+      // Match Coordinate View's stable camera bounds. Changing launch angle
+      // changes the trajectory, not the scale or framing of the whole scene.
+      // Fixed 200 m horizontal viewing span. Parameter changes affect the
+      // trajectory only; the user can zoom manually when a longer view is needed.
+      const launchScreenFraction = (65 + 0.14 * 880 - left) / (right - left);
+      const fittedXSpan = 200 / (1 - launchScreenFraction);
+      const targetXSpan = fittedXSpan / zoom;
       const targetYMax = targetXSpan / plotAspect;
 
       // Apply pan/zoom to the world-coordinate window, not to a bitmap.
@@ -1938,7 +2180,6 @@
       // Align the launch point's screen position with Coordinate View.
       // Coordinate View now places x0 at 14% of its plot width; account for
       // the different left margin and plot width in Field View.
-      const launchScreenFraction = (65 + 0.14 * 880 - left) / (right - left);
       const baseXMin = params.x0 - targetXSpan * launchScreenFraction;
       // Mouse-wheel zoom changes only the horizontal world span.
       // The ground line and vertical coordinate mapping remain fixed.
@@ -1952,7 +2193,14 @@
       fieldCameraScale = 1;
       fieldCameraAnchorX = mapX(params.x0);
       fieldCameraAnchorY = mapY(params.y0);
-      const scale = 0.85 * zoom;
+
+      // Scale the tank with the world camera. When gravity or launch speed
+      // changes the fitted world span, the tank should zoom with the terrain
+      // instead of remaining at a fixed screen size.
+      const tankWorldScale = (right - left) / viewXSpan;
+      // The world-to-screen scale already includes the user's zoom factor.
+      // Applying zoom again here would make the tank grow quadratically.
+      const scale = 0.425 * (tankWorldScale / 4.95);
 
       // Background sky
       const sky = ctx.createLinearGradient(0, 0, 0, 500);
@@ -2039,7 +2287,7 @@
       ctx.save();
       ctx.strokeStyle = "rgba(139, 200, 255, 0.82)";
       ctx.lineWidth = 1.8;
-      ctx.setLineDash([7, 6]);
+      ctx.setLineDash([]);
       ctx.shadowColor = "#4da6ff";
       ctx.shadowBlur = 6;
       ctx.beginPath();
@@ -2078,6 +2326,25 @@
         ctx.stroke();
       }
 
+      // The challenge target is drawn in world coordinates so it stays
+      // aligned with the field when the user pans or zooms.
+      drawTarget(mapX, mapY, ground);
+
+      // Brief bright confirmation flash when a target is hit.
+      if (targetHitAt) {
+        const flashAge = performance.now() - targetHitAt;
+        if (flashAge < 950) {
+          // Flash brightly at first, then ease out gradually for a softer,
+          // more readable confirmation rather than disappearing immediately.
+          const fadeProgress = Math.max(0, Math.min(1, (flashAge - 120) / 830));
+          const flashAlpha = 0.62 * (1 - fadeProgress) * (1 - fadeProgress);
+          ctx.save();
+          ctx.fillStyle = `rgba(235, 248, 255, ${flashAlpha})`;
+          ctx.fillRect(0, 0, canvas.width, ground);
+          ctx.restore();
+        }
+      }
+
       // Terrain reference marks
       ctx.fillStyle = "rgba(139,200,255,0.5)";
       ctx.font = "11px 'Exo 2'";
@@ -2110,6 +2377,61 @@
       const tankGround = mapY(params.y0) + barrelPivotY + barrelLength * Math.sin(r.a);
       drawScaffolding(tankX, tankGround, ground, scale);
       drawTank(tankX, tankGround, scale, r.a);
+
+      // Short dashed trajectory preview from the muzzle. Use the same
+      // calculated motion samples as the simulation so gravity (and drag,
+      // when enabled) visibly curves the guide instead of drawing a straight
+      // launch-direction line.
+      // Use an inverse relationship between launch speed and preview time:
+      // lower speeds show a longer section of the trajectory, while higher
+      // speeds show a shorter section. The preview still follows the actual
+      // trajectory, including gravity and air resistance.
+      const guideDuration = Math.min(r.flight, 30 / Math.max(params.speed, 1));
+      const guideSamples = 24;
+      ctx.save();
+      ctx.strokeStyle = "rgba(190, 220, 255, 0.78)";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      for (let i = 0; i <= guideSamples; i++) {
+        const t = guideDuration * i / guideSamples;
+        const guidePoint = positionAt(t);
+        const guideX = mapX(guidePoint.x);
+        const guideY = mapY(guidePoint.y);
+        if (i === 0) {
+          ctx.moveTo(guideX, guideY);
+        } else if (guidePoint.y >= 0) {
+          ctx.lineTo(guideX, guideY);
+        } else {
+          break;
+        }
+      }
+      ctx.stroke();
+
+      // Arrowhead at the end of the predicted trajectory.
+      const finalGuidePoint = positionAt(guideDuration);
+      const previousGuidePoint = positionAt(Math.max(0, guideDuration - guideDuration / guideSamples));
+      const arrowTipX = mapX(finalGuidePoint.x);
+      const arrowTipY = mapY(finalGuidePoint.y);
+      const arrowBaseX = mapX(previousGuidePoint.x);
+      const arrowBaseY = mapY(previousGuidePoint.y);
+      const arrowAngle = Math.atan2(arrowTipY - arrowBaseY, arrowTipX - arrowBaseX);
+      const arrowLength = 10;
+      const arrowWidth = 5;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(arrowTipX, arrowTipY);
+      ctx.lineTo(
+        arrowTipX - arrowLength * Math.cos(arrowAngle) + arrowWidth * Math.sin(arrowAngle),
+        arrowTipY - arrowLength * Math.sin(arrowAngle) - arrowWidth * Math.cos(arrowAngle)
+      );
+      ctx.moveTo(arrowTipX, arrowTipY);
+      ctx.lineTo(
+        arrowTipX - arrowLength * Math.cos(arrowAngle) - arrowWidth * Math.sin(arrowAngle),
+        arrowTipY - arrowLength * Math.sin(arrowAngle) + arrowWidth * Math.cos(arrowAngle)
+      );
+      ctx.stroke();
+      ctx.restore();
 
       // Projectile
       const p = positionAt(Math.min(elapsed, r.flight));
@@ -2153,17 +2475,33 @@
       ctx.fill();
       ctx.restore();
 
+      // Airborne target impact: show the green impact ring at the target itself.
+      if (airborneHit && airborneImpact) {
+        const age = performance.now() - impactTime;
+        const impactX = mapX(airborneImpact.x);
+        const impactY = mapY(airborneImpact.y);
+        const impactRadius = 10 + Math.min(age / 12, 28);
+        ctx.save();
+        ctx.strokeStyle = `rgba(75, 220, 145, ${Math.max(0, 1 - age / 1100)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(impactX, impactY, impactRadius * 0.38, impactRadius, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Impact flash and dust ring
       if (landed) {
         const ix = mapX(params.x0 + r.range);
         const age = performance.now() - impactTime;
         const radius = 12 + Math.min(age / 12, 34);
-        ctx.strokeStyle = "rgba(255,75,75," + Math.max(0, 1 - age / 850) + ")";
+        const impactColor = targetHitAt ? "75, 220, 145" : "255, 75, 75";
+        ctx.strokeStyle = `rgba(${impactColor}, ${Math.max(0, 1 - age / 850)})`;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(ix, ground - 2, radius, radius * 0.35, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = "rgba(255,75,75," + Math.max(0, 0.22 - age / 4500) + ")";
+        ctx.fillStyle = `rgba(${impactColor}, ${Math.max(0, 0.22 - age / 4500)})`;
         ctx.beginPath();
         ctx.arc(ix, ground - 7, radius * 0.7, Math.PI, Math.PI * 2);
         ctx.fill();
@@ -2206,22 +2544,25 @@
       if (running) {
         if (!lastFrame) lastFrame = now;
         const delta = Math.min((now - lastFrame) / 1000, 0.05);
+        const previousElapsed = elapsed;
         elapsed += delta * params.rate;
         lastFrame = now;
 
         const r = getResults();
+        if (view === "real") checkTargetHit(previousElapsed, Math.min(elapsed, r.flight));
         if (elapsed >= r.flight) {
           elapsed = r.flight;
           running = false;
           landed = true;
           impactTime = now;
+          checkGroundTargetHit(positionAt(r.flight), now);
           updateRunButton();
         }
         updateReadouts();
         draw();
       } else {
         lastFrame = 0;
-        if (view === "realistic" && airResistanceEnabled && hasLaunched && Math.hypot(params.windX, params.windY) > 0.05) {
+        if (targetHitAt || (view === "realistic" && airResistanceEnabled && hasLaunched && Math.hypot(params.windX, params.windY) > 0.05)) {
           draw();
         }
       }
@@ -2231,6 +2572,8 @@
 
     updateParameters();
     setParameterMode("normal");
+    randomizeTarget();
+    updateTargetScore();
 
     // Draw once on load, then redraw when the web fonts are ready so canvas
     // labels use the same typography as the rest of the simulation.
